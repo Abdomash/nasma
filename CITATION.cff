@@ -3,6 +3,7 @@ message: "If you use NASMA, please cite it as below."
 type: software
 title: "NASMA: Network Assurance Sandbox for Multi-Agents"
 version: 0.1.0
+doi: 10.5281/zenodo.25072982
 license: MIT
 date-released: "2026-12-10"
 repository-code: "https://github.com/Abdomash/nasma"

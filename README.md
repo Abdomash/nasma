@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25072982.svg)](https://doi.org/10.5281/zenodo.25072982)
+
 **Network Assurance Sandbox for Multi-Agents.** Break a network that several
 organizations run together, hand the problem to their AI agents, and measure
 whether service comes back, how fast, at what cost, and what else the agents
