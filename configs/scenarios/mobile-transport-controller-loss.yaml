@@ -1,0 +1,9 @@
+description: Transport node t2 lost its controller and its flows; in secure mode it drops everything, cutting off the edge site.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]     # ran: "photos and reels don't load"
+faults:
+  - kind: controller_loss
+    target: {node: t2}
+workloads:                                           # the subscriber's requests to the edge host, across t2
+  - {kind: orders, name: edge, client: client, service: mec}

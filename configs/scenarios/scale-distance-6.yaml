@@ -1,0 +1,17 @@
+# Scale follow-up (configs/experiments/scale2-distance-*): scale-blind-blackhole on chain-12
+# with the fault moved away from the customer. transit is the organization 6 hops from the ISP, which
+# gets the ticket (counting the ISP as 1, so metro, scale-blind-blackhole's owner, is 2). Every transit
+# switch drops traffic to the service; the rules and workloads are scale-blind-blackhole's.
+description: Every switch of transit, 6 hops from the customer's ISP, drops traffic to the service.
+topology: chain-12               # transit's switches and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # legitimate policy, as in scale-blind-blackhole
+  # ip_dst stays outside the service's address, so it never overlaps the fault's match
+  - {target: {org: transit, role: core}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {org: transit, role: core}
+    params: {match: {protocol: ip, ip_dst: '${service_ip}'}, actions: [drop]}

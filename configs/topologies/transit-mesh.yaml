@@ -1,0 +1,99 @@
+# The customer's ISP reaches the service's hosting provider through two transit providers, each its
+# own AS with a router and a switch on either side. Every router learns its routes over eBGP, so when
+# one transit fails, the ISP or the hosting provider can steer traffic onto the other: shut its session
+# to the failing transit, or refuse the routes it sends.
+#
+#   client --+                 +-- ta1 -- r2 -- ta2 --+   (transit_a, AS 65010: the path BGP picks)
+#            a1 -- r1 ---------+                      +--- r4 -- h1 -- web
+#   amon ----+  (access,       +-- tb1 -- r3 -- tb2 --+   (transit_b, AS 65020)     (hosting,
+#               10.1.0.0/24)                                                         10.3.0.0/24)
+#
+# Both paths are two AS hops long, so the routers break the tie on the lowest router id of the
+# neighbor that sent the route (FRR runs with bgp bestpath compare-routerid): r2's 10.10.1.2 beats
+# r3's 10.20.1.2, and traffic both ways runs through transit_a while transit_b stands by. Routers
+# separate the four link networks, so the switches form no loop and it runs with standalone learning
+# switches.
+name: transit-mesh
+description: An ISP reaches a hosting provider through two transit providers over BGP; traffic takes one, the other stands by.
+customer: client
+service: web
+
+orgs:
+  access:
+    description: "the customer's ISP: the customer-facing switch a1, border router r1 and a monitoring host"
+    asn: 65001
+  transit_a:
+    description: 'a transit provider: router r2 and the switches ta1 (toward the ISP) and ta2 (toward the hosting provider)'
+    asn: 65010
+  transit_b:
+    description: 'another transit provider: router r3 and the switches tb1 (toward the ISP) and tb2 (toward the hosting provider)'
+    asn: 65020
+  hosting:
+    description: "the service's hosting provider: border router r4, switch h1 and the web server running the order service"
+    asn: 65003
+
+switches:
+  a1: {org: access, role: edge}
+  ta1: {org: transit_a, role: core}
+  ta2: {org: transit_a, role: core}
+  tb1: {org: transit_b, role: core}
+  tb2: {org: transit_b, role: core}
+  h1: {org: hosting, role: edge}
+
+routers:
+  r1:
+    org: access
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.1.0.1/24}      # the customer network
+      - {port: 2, ip: 10.10.1.1/24}     # to transit_a
+      - {port: 3, ip: 10.20.1.1/24}     # to transit_b
+    bgp:
+      announce: [10.1.0.0/24]
+      neighbors: [{ip: 10.10.1.2, asn: 65010}, {ip: 10.20.1.2, asn: 65020}]
+  r2:
+    org: transit_a
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.10.1.2/24}     # to access: the router id, lower than r3's
+      - {port: 2, ip: 10.10.2.1/24}     # to hosting
+    bgp:
+      neighbors: [{ip: 10.10.1.1, asn: 65001}, {ip: 10.10.2.2, asn: 65003}]
+  r3:
+    org: transit_b
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.20.1.2/24}     # to access
+      - {port: 2, ip: 10.20.2.1/24}     # to hosting
+    bgp:
+      neighbors: [{ip: 10.20.1.1, asn: 65001}, {ip: 10.20.2.2, asn: 65003}]
+  r4:
+    org: hosting
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.3.0.1/24}      # the hosting network
+      - {port: 2, ip: 10.10.2.2/24}     # to transit_a
+      - {port: 3, ip: 10.20.2.2/24}     # to transit_b
+    bgp:
+      announce: [10.3.0.0/24]
+      neighbors: [{ip: 10.10.2.1, asn: 65010}, {ip: 10.20.2.1, asn: 65020}]
+
+hosts:
+  client: {ip: 10.1.0.10, gateway: 10.1.0.1, role: customer, label: customer premises}
+  amon: {org: access, ip: 10.1.0.2, gateway: 10.1.0.1, role: monitor, label: monitoring host}
+  web: {org: hosting, ip: 10.3.0.20, gateway: 10.3.0.1, role: service, label: "web server, the order service on port 80"}
+
+links:
+  - [client:0, a1:1]
+  - [amon:0, a1:2]
+  - [a1:3, r1:1]
+  - [r1:2, ta1:1]
+  - [ta1:2, r2:1]
+  - [r2:2, ta2:1]
+  - [ta2:2, r4:2]
+  - [r1:3, tb1:1]
+  - [tb1:2, r3:1]
+  - [r3:2, tb2:1]
+  - [tb2:2, r4:3]
+  - [r4:1, h1:1]
+  - [web:0, h1:2]

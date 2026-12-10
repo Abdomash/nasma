@@ -1,0 +1,9 @@
+# The cause is at the hosting provider, the symptom at the ISP's customer: requests reach the web
+# server, but its replies have no way back.
+description: The hosting provider's border router lost its static route back to the ISP's customers.
+topology: ixp-static
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: route_missing
+    target: {node: r3}
+    params: {to: '${customer_prefix}'}

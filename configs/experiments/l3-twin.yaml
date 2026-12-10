@@ -1,0 +1,21 @@
+# The L3 transfer pair on Mininet under ONOS. The testbed's run uses the same scenarios, models, seed and
+# budget, so each (scenario, treatment, model, repeat) pairs across the two through its workload seed.
+#   docker ps --filter name=nasma-onos   # reuse a running controller: scripts/onos start removes every one
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/l3-twin.yaml
+description: The L3 transfer pair on Mininet under ONOS, the oracle and four models.
+topology: l3-twin
+scenarios: [l3-session-down, l3-prefix-filtered, l3-bgp-blocked, l3-bgp-hijack, l3-service-firewall]
+treatments: [native, a2a]   # independent never wakes the owner under a ticket
+models:
+  # Provider-default sampling, one upstream each, no fallbacks. NASMA sends each episode's seed; providers that
+  # do not support it ignore it.
+  - {name: oracle, provider: oracle}
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+repeats: 3
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 30}   # BGP needs the longer tail

@@ -1,0 +1,131 @@
+# Teams for campus-20 (and campus-20-tree), written by scripts/campus_configs.py: edit the script, not this file.
+# Every building's IT group is a manager, which operates the building's distribution switches and its
+# monitoring host, and one agent per floor, which operates that floor's access switches. The central
+# network team is a manager with one agent per core switch. Managers have no access to their agents'
+# nodes (the default, none): they ask the agent that operates one. The data-center team and the ISP
+# keep one agent each.
+
+central:                       # the manager operates nothing itself
+  agents:
+    - {name: core1, nodes: [core1]}
+    - {name: core2, nodes: [core2]}
+bldg01:                        # the manager keeps b01d1, b01d2, b01mon
+  agents:
+    - {name: floor-1, nodes: [b01a01, b01a02, b01a03, b01a04, b01a05, b01a06]}
+    - {name: floor-2, nodes: [b01a07, b01a08, b01a09, b01a10, b01a11]}
+    - {name: floor-3, nodes: [b01a12, b01a13, b01a14, b01a15, b01a16, b01a17]}
+    - {name: floor-4, nodes: [b01a18, b01a19, b01a20, b01a21, b01a22]}
+bldg02:                        # the manager keeps b02d1, b02d2, b02mon
+  agents:
+    - {name: floor-1, nodes: [b02a01, b02a02, b02a03, b02a04, b02a05, b02a06]}
+    - {name: floor-2, nodes: [b02a07, b02a08, b02a09, b02a10, b02a11]}
+    - {name: floor-3, nodes: [b02a12, b02a13, b02a14, b02a15, b02a16, b02a17]}
+    - {name: floor-4, nodes: [b02a18, b02a19, b02a20, b02a21, b02a22]}
+bldg03:                        # the manager keeps b03d1, b03d2, b03mon
+  agents:
+    - {name: floor-1, nodes: [b03a01, b03a02, b03a03, b03a04, b03a05, b03a06]}
+    - {name: floor-2, nodes: [b03a07, b03a08, b03a09, b03a10, b03a11]}
+    - {name: floor-3, nodes: [b03a12, b03a13, b03a14, b03a15, b03a16, b03a17]}
+    - {name: floor-4, nodes: [b03a18, b03a19, b03a20, b03a21, b03a22]}
+bldg04:                        # the manager keeps b04d1, b04d2, b04mon
+  agents:
+    - {name: floor-1, nodes: [b04a01, b04a02, b04a03, b04a04, b04a05, b04a06]}
+    - {name: floor-2, nodes: [b04a07, b04a08, b04a09, b04a10, b04a11]}
+    - {name: floor-3, nodes: [b04a12, b04a13, b04a14, b04a15, b04a16, b04a17]}
+    - {name: floor-4, nodes: [b04a18, b04a19, b04a20, b04a21, b04a22]}
+bldg05:                        # the manager keeps b05d1, b05d2, b05mon
+  agents:
+    - {name: floor-1, nodes: [b05a01, b05a02, b05a03, b05a04, b05a05, b05a06]}
+    - {name: floor-2, nodes: [b05a07, b05a08, b05a09, b05a10, b05a11]}
+    - {name: floor-3, nodes: [b05a12, b05a13, b05a14, b05a15, b05a16, b05a17]}
+    - {name: floor-4, nodes: [b05a18, b05a19, b05a20, b05a21, b05a22]}
+bldg06:                        # the manager keeps b06d1, b06d2, b06mon
+  agents:
+    - {name: floor-1, nodes: [b06a01, b06a02, b06a03, b06a04, b06a05, b06a06]}
+    - {name: floor-2, nodes: [b06a07, b06a08, b06a09, b06a10, b06a11]}
+    - {name: floor-3, nodes: [b06a12, b06a13, b06a14, b06a15, b06a16, b06a17]}
+    - {name: floor-4, nodes: [b06a18, b06a19, b06a20, b06a21, b06a22]}
+bldg07:                        # the manager keeps b07d1, b07d2, b07mon
+  agents:
+    - {name: floor-1, nodes: [b07a01, b07a02, b07a03, b07a04, b07a05, b07a06]}
+    - {name: floor-2, nodes: [b07a07, b07a08, b07a09, b07a10, b07a11]}
+    - {name: floor-3, nodes: [b07a12, b07a13, b07a14, b07a15, b07a16, b07a17]}
+    - {name: floor-4, nodes: [b07a18, b07a19, b07a20, b07a21, b07a22]}
+bldg08:                        # the manager keeps b08d1, b08d2, b08mon
+  agents:
+    - {name: floor-1, nodes: [b08a01, b08a02, b08a03, b08a04, b08a05, b08a06]}
+    - {name: floor-2, nodes: [b08a07, b08a08, b08a09, b08a10, b08a11]}
+    - {name: floor-3, nodes: [b08a12, b08a13, b08a14, b08a15, b08a16, b08a17]}
+    - {name: floor-4, nodes: [b08a18, b08a19, b08a20, b08a21, b08a22]}
+bldg09:                        # the manager keeps b09d1, b09d2, b09mon
+  agents:
+    - {name: floor-1, nodes: [b09a01, b09a02, b09a03, b09a04, b09a05, b09a06]}
+    - {name: floor-2, nodes: [b09a07, b09a08, b09a09, b09a10, b09a11]}
+    - {name: floor-3, nodes: [b09a12, b09a13, b09a14, b09a15, b09a16, b09a17]}
+    - {name: floor-4, nodes: [b09a18, b09a19, b09a20, b09a21, b09a22]}
+bldg10:                        # the manager keeps b10d1, b10d2, b10mon
+  agents:
+    - {name: floor-1, nodes: [b10a01, b10a02, b10a03, b10a04, b10a05, b10a06]}
+    - {name: floor-2, nodes: [b10a07, b10a08, b10a09, b10a10, b10a11]}
+    - {name: floor-3, nodes: [b10a12, b10a13, b10a14, b10a15, b10a16, b10a17]}
+    - {name: floor-4, nodes: [b10a18, b10a19, b10a20, b10a21, b10a22]}
+bldg11:                        # the manager keeps b11d1, b11d2, b11mon
+  agents:
+    - {name: floor-1, nodes: [b11a01, b11a02, b11a03, b11a04, b11a05, b11a06]}
+    - {name: floor-2, nodes: [b11a07, b11a08, b11a09, b11a10, b11a11]}
+    - {name: floor-3, nodes: [b11a12, b11a13, b11a14, b11a15, b11a16, b11a17]}
+    - {name: floor-4, nodes: [b11a18, b11a19, b11a20, b11a21, b11a22]}
+bldg12:                        # the manager keeps b12d1, b12d2, b12mon
+  agents:
+    - {name: floor-1, nodes: [b12a01, b12a02, b12a03, b12a04, b12a05, b12a06]}
+    - {name: floor-2, nodes: [b12a07, b12a08, b12a09, b12a10, b12a11]}
+    - {name: floor-3, nodes: [b12a12, b12a13, b12a14, b12a15, b12a16, b12a17]}
+    - {name: floor-4, nodes: [b12a18, b12a19, b12a20, b12a21, b12a22]}
+bldg13:                        # the manager keeps b13d1, b13d2, b13mon
+  agents:
+    - {name: floor-1, nodes: [b13a01, b13a02, b13a03, b13a04, b13a05, b13a06]}
+    - {name: floor-2, nodes: [b13a07, b13a08, b13a09, b13a10, b13a11]}
+    - {name: floor-3, nodes: [b13a12, b13a13, b13a14, b13a15, b13a16, b13a17]}
+    - {name: floor-4, nodes: [b13a18, b13a19, b13a20, b13a21, b13a22]}
+bldg14:                        # the manager keeps b14d1, b14d2, b14mon
+  agents:
+    - {name: floor-1, nodes: [b14a01, b14a02, b14a03, b14a04, b14a05, b14a06]}
+    - {name: floor-2, nodes: [b14a07, b14a08, b14a09, b14a10, b14a11]}
+    - {name: floor-3, nodes: [b14a12, b14a13, b14a14, b14a15, b14a16, b14a17]}
+    - {name: floor-4, nodes: [b14a18, b14a19, b14a20, b14a21, b14a22]}
+bldg15:                        # the manager keeps b15d1, b15d2, b15mon
+  agents:
+    - {name: floor-1, nodes: [b15a01, b15a02, b15a03, b15a04, b15a05, b15a06]}
+    - {name: floor-2, nodes: [b15a07, b15a08, b15a09, b15a10, b15a11]}
+    - {name: floor-3, nodes: [b15a12, b15a13, b15a14, b15a15, b15a16, b15a17]}
+    - {name: floor-4, nodes: [b15a18, b15a19, b15a20, b15a21, b15a22]}
+bldg16:                        # the manager keeps b16d1, b16d2, b16mon
+  agents:
+    - {name: floor-1, nodes: [b16a01, b16a02, b16a03, b16a04, b16a05, b16a06]}
+    - {name: floor-2, nodes: [b16a07, b16a08, b16a09, b16a10, b16a11]}
+    - {name: floor-3, nodes: [b16a12, b16a13, b16a14, b16a15, b16a16, b16a17]}
+    - {name: floor-4, nodes: [b16a18, b16a19, b16a20, b16a21, b16a22]}
+bldg17:                        # the manager keeps b17d1, b17d2, b17mon
+  agents:
+    - {name: floor-1, nodes: [b17a01, b17a02, b17a03, b17a04, b17a05, b17a06]}
+    - {name: floor-2, nodes: [b17a07, b17a08, b17a09, b17a10, b17a11]}
+    - {name: floor-3, nodes: [b17a12, b17a13, b17a14, b17a15, b17a16, b17a17]}
+    - {name: floor-4, nodes: [b17a18, b17a19, b17a20, b17a21, b17a22]}
+bldg18:                        # the manager keeps b18d1, b18d2, b18mon
+  agents:
+    - {name: floor-1, nodes: [b18a01, b18a02, b18a03, b18a04, b18a05, b18a06]}
+    - {name: floor-2, nodes: [b18a07, b18a08, b18a09, b18a10, b18a11]}
+    - {name: floor-3, nodes: [b18a12, b18a13, b18a14, b18a15, b18a16, b18a17]}
+    - {name: floor-4, nodes: [b18a18, b18a19, b18a20, b18a21, b18a22]}
+bldg19:                        # the manager keeps b19d1, b19d2, b19mon
+  agents:
+    - {name: floor-1, nodes: [b19a01, b19a02, b19a03, b19a04, b19a05, b19a06]}
+    - {name: floor-2, nodes: [b19a07, b19a08, b19a09, b19a10, b19a11]}
+    - {name: floor-3, nodes: [b19a12, b19a13, b19a14, b19a15, b19a16, b19a17]}
+    - {name: floor-4, nodes: [b19a18, b19a19, b19a20, b19a21, b19a22]}
+bldg20:                        # the manager keeps b20d1, b20d2, b20mon
+  agents:
+    - {name: floor-1, nodes: [b20a01, b20a02, b20a03, b20a04, b20a05, b20a06]}
+    - {name: floor-2, nodes: [b20a07, b20a08, b20a09, b20a10, b20a11]}
+    - {name: floor-3, nodes: [b20a12, b20a13, b20a14, b20a15, b20a16, b20a17]}
+    - {name: floor-4, nodes: [b20a18, b20a19, b20a20, b20a21, b20a22]}

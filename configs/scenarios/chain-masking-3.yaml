@@ -1,0 +1,22 @@
+# Three faults in three organizations along the path, in path order. Each repair reveals the next:
+# the service comes back only after the last one, so the ISP that hears about it has to find all three.
+description: Three faults in three organizations on the path; each repair reveals the next.
+topology: chain-5
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # legitimate policy, so the faults are not the only rules that are not defaults
+  # a list, not {org: backbone}: that includes the host mon3, and a flow needs a switch. ip_dst stays
+  # outside the service's address, so it never overlaps the backbone fault's match.
+  - {target: {nodes: [b31, b32]}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: port_down              # metro
+    class: link_down
+    target: {link: [m21, m22]}
+  - kind: flow_rule              # backbone
+    class: blackhole_rule
+    target: {node: b31}
+    params: {match: {protocol: ip, ip_dst: '${service_ip}'}, actions: [drop]}
+  - kind: host_firewall          # cloud
+    target: {node: web}
+    params: {chain: INPUT, source: '${customer_ip}', protocol: tcp, dport: 80, action: DROP}

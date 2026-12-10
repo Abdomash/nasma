@@ -1,0 +1,22 @@
+# Scale follow-up: an owner-blind fault no carrier's monitor sees, on chain-8,
+# under monitors: no ticket, each organization's own monitors page it. metro drops only the customer's web traffic
+# (scenarios/scale-customer-drop.yaml); its own workloads keep the customer's other traffic flowing,
+# so this file sets none. Seed, models, budget and monitors per role are the scale series'.
+#   scripts/parallel 4 configs/experiments/scale2-blind-chain8-monitor.yaml --output runs/study-v1
+description: Scale follow-up, owner-blind with no carrier alerted, chain-8, monitors, four low-cost models.
+topology: chain-8
+scenarios: [scale-customer-drop]
+treatments: [native, independent, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: chain-8-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

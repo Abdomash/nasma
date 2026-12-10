@@ -1,0 +1,27 @@
+# Scale follow-up (configs/experiments/scale2-mesh-*): two faults, one per transit provider.
+# transit_a, on the path BGP picks, drops the customer's web traffic as in mesh-transit-drop. transit_b,
+# the path that stands by, has its BGP session to hosting shut on its own router r3, so it carries no
+# route between the ISP and hosting. That fault changes nothing while traffic takes transit_a, so no
+# customer and no monitor sees it, but it defeats the work-around: steering traffic onto transit_b
+# leaves the service down until transit_b's session is back. Service returns when transit_a removes
+# its rule, or after the work-around once transit_b's session is up. Admission repairs the faults in
+# the order listed: transit_b's first (nothing changes), then transit_a's (service returns).
+description: Transit provider transit_a drops the customer's web traffic, and transit_b, the other path, has its session to hosting shut.
+topology: transit-mesh           # transit_a's switches, r3, and the hosts client and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # access
+baseline_rules:                  # legitimate policy, as in mesh-transit-drop
+  - {target: {org: transit_a, role: core}, flow: {match: {protocol: tcp, ip_dst: 10.3.0.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: 10.1.0.0/24, action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: bgp_session_down       # transit_b: latent while traffic takes transit_a
+    target: {node: r3}
+    params: {neighbor: 10.20.2.2}
+  - kind: flow_rule              # transit_a
+    class: acl_misconfiguration
+    target: {org: transit_a, role: core}
+    params: {match: {protocol: tcp, ip_src: '${customer_ip}', ip_dst: '${service_ip}', tcp_dst: 80}, actions: [drop]}
+workloads:
+  - {kind: orders}
+  - {kind: flows, name: bulk-up, client: client, server: web, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: flows, name: bulk-down, client: web, server: client, protocol: udp, rate_mbit: 2, max_loss_pct: 5, port: 5202}

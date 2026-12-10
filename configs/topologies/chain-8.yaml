@@ -1,0 +1,14 @@
+# chain-5 with 8 organizations in a row, for the scale series (configs/experiments/scale-orgs-*).
+# Every chain in the series starts with isp and metro and ends with cloud (see chain-3.yaml).
+name: chain-8
+generator: chain
+params: {orgs: [isp, metro, regional, backbone, transit, peering, cdn, cloud], switches_per_org: 2}
+orgs:
+  isp: {description: the customer's ISP}
+  metro: {description: the metro network operator}
+  regional: {description: the regional carrier}
+  backbone: {description: the backbone carrier}
+  transit: {description: the transit provider}
+  peering: {description: the peering exchange operator}
+  cdn: {description: the content delivery network}
+  cloud: {description: the cloud provider hosting the service}

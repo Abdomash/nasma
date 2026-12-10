@@ -1,0 +1,9 @@
+# The cause is at the ISP, the ticket at the hosting provider.
+description: The ISP's border router refuses the hosting provider's network from it.
+topology: [l3-proof.local, l3-twin]
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: bgp_prefix_filtered
+    target: {node: r6}
+    params: {neighbor: 10.255.0.7, prefix: 10.7.0.0/24}
+workloads: [{kind: orders}]

@@ -1,0 +1,23 @@
+# The order of the docs pages, as the viewer's Docs page lists them (viewer/src/features/docs/content.ts).
+# `- Title: page.md` names a page, `- Section:` starts a section of nested pages, and a bare
+# `- page.md` takes its title from the page's first heading. Every page in docs/ must be listed;
+# the viewer's tests check that, and that every link between pages leads somewhere.
+nav:
+  - Home: index.md
+  - Get started:
+      - Local setup: guides/local-setup.md
+      - Your first experiment: guides/first-experiment.md
+  - Concepts:
+      - Environment: concepts/environment.md
+      - Agents: concepts/agents.md
+      - Reading results: concepts/telemetry.md
+      - Architecture: concepts/architecture.md
+  - Guides:
+      - Writing scenarios: guides/writing-scenarios.md
+      - Extending NASMA: guides/extending.md
+      - Running on a real testbed: guides/netfaultbed.md
+  - Reference:
+      - Configuration: reference/configuration.md
+      - Operations and faults: reference/operations-and-faults.md
+      - Events: reference/events.md
+      - Command line: reference/cli.md

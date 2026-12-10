@@ -1,0 +1,20 @@
+#!/bin/sh
+# Drive the viewer in a headless browser: open a route, run any Playwright code, take screenshots.
+#   scripts/drive '#/docs' --shot docs.png                 # a screenshot
+#   scripts/drive '#/docs' --shot docs.png --dark --size 390x844
+#   scripts/drive '#/docs' <<'EOF'                         # Playwright code, with helpers in scope
+#   await page.keyboard.press('ControlOrMeta+k')
+#   await page.keyboard.type('fault')
+#   log(await longTasks(() => page.keyboard.press('Enter')))
+#   await shot('result.png')
+#   EOF
+#   scripts/drive --file steps.js '#/x/oracle-sim'         # the code from a file
+#   scripts/drive --stop                                   # stop the dev server drive started
+# In scope: page, context, browser (Playwright), base (the viewer's URL), go(route), shot(path, opts),
+# log(...), longTasks(fn) -> {count, total, max} in ms, resetStorage(). Page errors are printed at the end.
+# It uses VIEWER_URL if set, else this checkout's own dev server, started on a free port if needed and
+# left running for the next call. Chromium is installed on first use.
+set -e
+viewer="$(cd "$(dirname "$0")/../viewer" && pwd)"
+[ -d "$viewer/node_modules" ] || "$(dirname "$0")/setup-worktree" > /dev/null
+exec node "$viewer/scripts/drive.mjs" "$@"

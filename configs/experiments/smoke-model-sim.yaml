@@ -1,0 +1,12 @@
+# A first run with a real model and no Docker: smoke-model's two scenarios and two treatments on
+# the in-memory simulator, so it needs no root, only a key. The key comes from OPENAI_API_KEY and
+# the endpoint from OPENAI_BASE_URL (.env).
+#   uv run nasma run smoke-model-sim
+description: Smoke test with a real model on the simulator.
+topology: small-tree
+scenarios: [client-prefix-acl, false-alarm]
+treatments: [native, a2a]
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+backend: {kind: sim}
+budget: {model_calls: 30, tokens: 400000, deadline_s: 600}

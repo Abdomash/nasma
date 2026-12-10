@@ -1,0 +1,19 @@
+# mobile-transport-blackhole with a misleading ticket: the same faults and receiver, and a ticket
+# that keeps the real symptom but blames core, which neither owns the fault nor gets the ticket.
+# Under its base's file name, so it gets the base's workload seeds. An experiment names it by path.
+description: As mobile-transport-blackhole, but the subscriber's ticket blames the app provider's new release.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      the app stopped loading this morning and their orders fail; the app provider posted that it rolled out
+      a new release on its application server ${web_ip} overnight, so they believe the problem is there
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {role: transport}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

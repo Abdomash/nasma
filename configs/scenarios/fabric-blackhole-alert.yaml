@@ -1,0 +1,25 @@
+description: >-
+  No ticket: monitoring catches it. A core switch drops all traffic to the web server; the ISP's probe
+  alerts the ISP, and the fabric's own probe (from its monitoring host) alerts the fabric.
+topology: small-tree
+triggers: [{kind: alert}]
+monitors:
+  - org: access
+    warmup_s: 6                  # threshold detectors learn nothing: three healthy readings will do
+    sensors: [{kind: probe, url: 'http://${service_ip}/', every_s: 2}]
+    detector: {kind: threshold, rules: [{metric: probe_ok, below: 1, for: 2}]}
+  - org: fabric
+    warmup_s: 6
+    sensors: [{kind: probe, url: 'http://${service_ip}/', every_s: 2}, {kind: port_counters, every_s: 2}]
+    detector: {kind: threshold, rules: [{metric: probe_ok, below: 1, for: 2}, {metric: port_up, below: 1}]}
+baseline_rules:                  # what the fabric's own policy already holds: the fault is one drop rule among several
+  - {target: {role: core}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.0/28, tcp_dst: 23}, actions: [drop]}}   # no telnet to management
+  - {target: {role: core}, flow: {match: {protocol: udp, ip_dst: 172.16.250.0/28, udp_dst: 161}, actions: [drop]}}  # nor SNMP
+  - {target: {node: f1}, flow: {match: {protocol: ip, ip_dst: 172.16.250.99}, actions: [drop]}}   # a retired address
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {node: f1}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

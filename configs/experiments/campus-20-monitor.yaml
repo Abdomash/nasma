@@ -1,0 +1,23 @@
+# The campus with 20 buildings under monitors: no ticket, each organization's own monitors page it
+# (campus-20-noc). One scenario, campus-dc-firewall, where only building 01 is paged. The core
+# blackhole is left out: under monitors it pages all 20 buildings and the data center at once, which
+# costs too much. No teams for the same reason. Pairs with campus-20-ticket.yaml through
+# the workload seed, with the same models and budget.
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/campus-20-monitor.yaml --output runs/campus
+description: The 20-building campus, monitors, the data-center firewall, four low-cost models, without teams.
+topology: campus-20
+scenarios: [campus-dc-firewall]
+treatments: [native, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: campus-20-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 1
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 150, tokens: 5000000, deadline_s: 1800, tail_s: 25}   # larger than the study's 40 / 600k on purpose: a native prompt here is ~20k tokens

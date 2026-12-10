@@ -1,0 +1,699 @@
+# A twin of a testbed topology: the same network without testbed references, for Mininet.
+name: netfaultbed-twin-mobile_v1
+description: 'The NetFaultBed topology mobile_v1, to run on Mininet: the hardware
+  twin.'
+subnet: 172.16.0.0/16
+customer: h1_1
+service: h7_3
+orgs:
+  ran:
+    description: the RAN domain of the testbed
+  transport:
+    description: the Transport domain of the testbed
+  edge:
+    description: the Edge domain of the testbed
+  core:
+    description: the Core domain of the testbed
+switches:
+  S1:
+    org: core
+    role: core
+    label: Core router 1
+  S2:
+    org: core
+    role: core
+    label: Core router 2
+  S3:
+    org: transport
+    role: transport
+    label: Transport node 1
+  S4:
+    org: transport
+    role: transport
+    label: Transport node 2
+  S5:
+    org: transport
+    role: transport
+    label: Transport node 3
+  s11:
+    org: ran
+    role: gateway
+    label: 'RAN cluster 1: cell-site gateway'
+    dpid: '0000000000000011'
+  s12:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 1: site A'
+    dpid: '0000000000000012'
+  s13:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 1: site B'
+    dpid: '0000000000000013'
+  s14:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 1: site C'
+    dpid: '0000000000000014'
+  s21:
+    org: ran
+    role: gateway
+    label: 'RAN cluster 2: cell-site gateway'
+    dpid: '0000000000000021'
+  s22:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 2: site A'
+    dpid: '0000000000000022'
+  s23:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 2: site B'
+    dpid: '0000000000000023'
+  s24:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 2: site C'
+    dpid: '0000000000000024'
+  s31:
+    org: ran
+    role: gateway
+    label: 'RAN cluster 3: cell-site gateway'
+    dpid: '0000000000000031'
+  s32:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 3: site A'
+    dpid: '0000000000000032'
+  s33:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 3: site B'
+    dpid: '0000000000000033'
+  s34:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 3: site C'
+    dpid: '0000000000000034'
+  s41:
+    org: edge
+    role: provider_edge
+    label: 'Edge site: edge router'
+    dpid: '0000000000000041'
+  s42:
+    org: edge
+    role: gateway
+    label: 'Edge site: local gateway'
+    dpid: '0000000000000042'
+  s43:
+    org: edge
+    role: server_switch
+    label: 'Edge site: edge servers'
+    dpid: '0000000000000043'
+  s51:
+    org: ran
+    role: gateway
+    label: 'RAN cluster 5: cell-site gateway'
+    dpid: '0000000000000051'
+  s52:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 5: site A'
+    dpid: '0000000000000052'
+  s53:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 5: site B'
+    dpid: '0000000000000053'
+  s54:
+    org: ran
+    role: base_station
+    label: 'RAN cluster 5: site C'
+    dpid: '0000000000000054'
+  s61:
+    org: core
+    role: provider_edge
+    label: 'Core site: provider-edge router'
+    dpid: '0000000000000061'
+  s62:
+    org: core
+    role: gateway
+    label: 'Core site: user-plane gateway'
+    dpid: '0000000000000062'
+  s63:
+    org: core
+    role: server_switch
+    label: 'Core site: voice servers'
+    dpid: '0000000000000063'
+  s64:
+    org: core
+    role: server_switch
+    label: 'Core site: internet gateways'
+    dpid: '0000000000000064'
+  s71:
+    org: core
+    role: provider_edge
+    label: 'Cloud site: provider-edge router'
+    dpid: '0000000000000071'
+  s72:
+    org: core
+    role: gateway
+    label: 'Cloud site: data-center switch'
+    dpid: '0000000000000072'
+  s73:
+    org: core
+    role: server_switch
+    label: 'Cloud site: cloud servers'
+    dpid: '0000000000000073'
+hosts:
+  h1_1:
+    org: null
+    ip: 172.16.1.1
+    mac: 00:00:00:00:01:01
+    role: user
+    label: site A, user group 1
+  h1_2:
+    org: null
+    ip: 172.16.1.2
+    mac: 00:00:00:00:01:02
+    role: customer
+    label: site A, user group 2
+  h1_3:
+    org: null
+    ip: 172.16.1.3
+    mac: 00:00:00:00:01:03
+    role: iot
+    label: site A, IoT group
+  h1_4:
+    org: null
+    ip: 172.16.1.4
+    mac: 00:00:00:00:01:04
+    role: customer
+    label: site B, user group 1
+  h1_5:
+    org: null
+    ip: 172.16.1.5
+    mac: 00:00:00:00:01:05
+    role: customer
+    label: site B, user group 2
+  h1_6:
+    org: null
+    ip: 172.16.1.6
+    mac: 00:00:00:00:01:06
+    role: iot
+    label: site B, IoT group
+  h1_7:
+    org: null
+    ip: 172.16.1.7
+    mac: 00:00:00:00:01:07
+    role: customer
+    label: site C, user group 1
+  h1_8:
+    org: null
+    ip: 172.16.1.8
+    mac: 00:00:00:00:01:08
+    role: customer
+    label: site C, user group 2
+  h1_9:
+    org: null
+    ip: 172.16.1.9
+    mac: 00:00:00:00:01:09
+    role: iot
+    label: site C, IoT group
+  h2_1:
+    org: null
+    ip: 172.16.2.1
+    mac: 00:00:00:00:02:01
+    role: customer
+    label: site A, user group 1
+  h2_2:
+    org: null
+    ip: 172.16.2.2
+    mac: 00:00:00:00:02:02
+    role: customer
+    label: site A, user group 2
+  h2_3:
+    org: null
+    ip: 172.16.2.3
+    mac: 00:00:00:00:02:03
+    role: iot
+    label: site A, IoT group
+  h2_4:
+    org: null
+    ip: 172.16.2.4
+    mac: 00:00:00:00:02:04
+    role: customer
+    label: site B, user group 1
+  h2_5:
+    org: null
+    ip: 172.16.2.5
+    mac: 00:00:00:00:02:05
+    role: customer
+    label: site B, user group 2
+  h2_6:
+    org: null
+    ip: 172.16.2.6
+    mac: 00:00:00:00:02:06
+    role: iot
+    label: site B, IoT group
+  h2_7:
+    org: null
+    ip: 172.16.2.7
+    mac: 00:00:00:00:02:07
+    role: customer
+    label: site C, user group 1
+  h2_8:
+    org: null
+    ip: 172.16.2.8
+    mac: 00:00:00:00:02:08
+    role: customer
+    label: site C, user group 2
+  h2_9:
+    org: null
+    ip: 172.16.2.9
+    mac: 00:00:00:00:02:09
+    role: iot
+    label: site C, IoT group
+  h3_1:
+    org: null
+    ip: 172.16.3.1
+    mac: 00:00:00:00:03:01
+    role: customer
+    label: site A, user group 1
+  h3_2:
+    org: null
+    ip: 172.16.3.2
+    mac: 00:00:00:00:03:02
+    role: customer
+    label: site A, user group 2
+  h3_3:
+    org: null
+    ip: 172.16.3.3
+    mac: 00:00:00:00:03:03
+    role: iot
+    label: site A, IoT group
+  h3_4:
+    org: null
+    ip: 172.16.3.4
+    mac: 00:00:00:00:03:04
+    role: customer
+    label: site B, user group 1
+  h3_5:
+    org: null
+    ip: 172.16.3.5
+    mac: 00:00:00:00:03:05
+    role: customer
+    label: site B, user group 2
+  h3_6:
+    org: null
+    ip: 172.16.3.6
+    mac: 00:00:00:00:03:06
+    role: iot
+    label: site B, IoT group
+  h3_7:
+    org: null
+    ip: 172.16.3.7
+    mac: 00:00:00:00:03:07
+    role: customer
+    label: site C, user group 1
+  h3_8:
+    org: null
+    ip: 172.16.3.8
+    mac: 00:00:00:00:03:08
+    role: customer
+    label: site C, user group 2
+  h3_9:
+    org: null
+    ip: 172.16.3.9
+    mac: 00:00:00:00:03:09
+    role: iot
+    label: site C, IoT group
+  h4_1:
+    org: edge
+    ip: 172.16.4.1
+    mac: 00:00:00:00:04:01
+    role: server
+    label: video cache
+  h4_2:
+    org: edge
+    ip: 172.16.4.2
+    mac: 00:00:00:00:04:02
+    role: server
+    label: IoT platform
+  h4_3:
+    org: edge
+    ip: 172.16.4.3
+    mac: 00:00:00:00:04:03
+    role: server
+    label: low-latency application
+  h4_4:
+    org: edge
+    ip: 172.16.4.4
+    mac: 00:00:00:00:04:04
+    role: server
+    label: spare
+  h5_1:
+    org: null
+    ip: 172.16.5.1
+    mac: 00:00:00:00:05:01
+    role: customer
+    label: site A, user group 1
+  h5_2:
+    org: null
+    ip: 172.16.5.2
+    mac: 00:00:00:00:05:02
+    role: customer
+    label: site A, user group 2
+  h5_3:
+    org: null
+    ip: 172.16.5.3
+    mac: 00:00:00:00:05:03
+    role: iot
+    label: site A, IoT group
+  h5_4:
+    org: null
+    ip: 172.16.5.4
+    mac: 00:00:00:00:05:04
+    role: customer
+    label: site B, user group 1
+  h5_5:
+    org: null
+    ip: 172.16.5.5
+    mac: 00:00:00:00:05:05
+    role: customer
+    label: site B, user group 2
+  h5_6:
+    org: null
+    ip: 172.16.5.6
+    mac: 00:00:00:00:05:06
+    role: iot
+    label: site B, IoT group
+  h5_7:
+    org: null
+    ip: 172.16.5.7
+    mac: 00:00:00:00:05:07
+    role: customer
+    label: site C, user group 1
+  h5_8:
+    org: null
+    ip: 172.16.5.8
+    mac: 00:00:00:00:05:08
+    role: customer
+    label: site C, user group 2
+  h5_9:
+    org: null
+    ip: 172.16.5.9
+    mac: 00:00:00:00:05:09
+    role: iot
+    label: site C, IoT group
+  h6_1:
+    org: core
+    ip: 172.16.6.1
+    mac: 00:00:00:00:06:01
+    role: server
+    label: voice server 1
+  h6_2:
+    org: core
+    ip: 172.16.6.2
+    mac: 00:00:00:00:06:02
+    role: server
+    label: voice server 2
+  h6_3:
+    org: core
+    ip: 172.16.6.3
+    mac: 00:00:00:00:06:03
+    role: server
+    label: voice server 3
+  h6_4:
+    org: core
+    ip: 172.16.6.4
+    mac: 00:00:00:00:06:04
+    role: server
+    label: internet gateway 1
+  h6_5:
+    org: core
+    ip: 172.16.6.5
+    mac: 00:00:00:00:06:05
+    role: server
+    label: internet gateway 2
+  h6_6:
+    org: core
+    ip: 172.16.6.6
+    mac: 00:00:00:00:06:06
+    role: server
+    label: internet gateway 3
+  h7_1:
+    org: core
+    ip: 172.16.7.1
+    mac: 00:00:00:00:07:01
+    role: server
+    label: video origin 1
+  h7_2:
+    org: core
+    ip: 172.16.7.2
+    mac: 00:00:00:00:07:02
+    role: server
+    label: video origin 2
+  h7_3:
+    org: core
+    ip: 172.16.7.3
+    mac: 00:00:00:00:07:03
+    role: server
+    label: application server 1
+  h7_4:
+    org: core
+    ip: 172.16.7.4
+    mac: 00:00:00:00:07:04
+    role: server
+    label: application server 2
+links:
+- - S1:8
+  - S2:7
+- - S2:8
+  - S3:7
+- - S3:8
+  - S4:7
+- - S4:8
+  - S5:7
+- - S5:8
+  - S1:7
+- - s11
+  - s12
+- - s11
+  - s13
+- - s13
+  - s14
+  - rate_mbit: 200
+    delay_ms: 3
+- - s12
+  - s13
+  - rate_mbit: 100
+    delay_ms: 4
+- - h1_1
+  - s12
+  - &id001
+    rate_mbit: 100
+    delay_ms: 15
+- - h1_2
+  - s12
+  - *id001
+- - h1_3
+  - s12
+  - *id001
+- - h1_4
+  - s13
+  - *id001
+- - h1_5
+  - s13
+  - *id001
+- - h1_6
+  - s13
+  - *id001
+- - h1_7
+  - s14
+  - *id001
+- - h1_8
+  - s14
+  - *id001
+- - h1_9
+  - s14
+  - *id001
+- - s11
+  - S3:12
+- - s21
+  - s22
+- - s21
+  - s23
+- - s23
+  - s24
+  - rate_mbit: 200
+    delay_ms: 3
+- - s22
+  - s23
+  - rate_mbit: 100
+    delay_ms: 4
+- - h2_1
+  - s22
+  - &id002
+    rate_mbit: 100
+    delay_ms: 15
+- - h2_2
+  - s22
+  - *id002
+- - h2_3
+  - s22
+  - *id002
+- - h2_4
+  - s23
+  - *id002
+- - h2_5
+  - s23
+  - *id002
+- - h2_6
+  - s23
+  - *id002
+- - h2_7
+  - s24
+  - *id002
+- - h2_8
+  - s24
+  - *id002
+- - h2_9
+  - s24
+  - *id002
+- - s21
+  - S5:12
+- - s31
+  - s32
+- - s31
+  - s33
+- - s33
+  - s34
+  - rate_mbit: 200
+    delay_ms: 3
+- - s32
+  - s33
+  - rate_mbit: 100
+    delay_ms: 4
+- - h3_1
+  - s32
+  - &id003
+    rate_mbit: 100
+    delay_ms: 15
+- - h3_2
+  - s32
+  - *id003
+- - h3_3
+  - s32
+  - *id003
+- - h3_4
+  - s33
+  - *id003
+- - h3_5
+  - s33
+  - *id003
+- - h3_6
+  - s33
+  - *id003
+- - h3_7
+  - s34
+  - *id003
+- - h3_8
+  - s34
+  - *id003
+- - h3_9
+  - s34
+  - *id003
+- - s31
+  - S3:11
+- - s41
+  - s42
+- - s42
+  - s43
+- - h4_1
+  - s43
+- - h4_2
+  - s43
+- - h4_3
+  - s43
+- - h4_4
+  - s43
+- - s41
+  - S4:11
+- - s51
+  - s52
+- - s51
+  - s53
+- - s53
+  - s54
+  - rate_mbit: 200
+    delay_ms: 3
+- - s52
+  - s53
+  - rate_mbit: 100
+    delay_ms: 4
+- - h5_1
+  - s52
+  - &id004
+    rate_mbit: 100
+    delay_ms: 15
+- - h5_2
+  - s52
+  - *id004
+- - h5_3
+  - s52
+  - *id004
+- - h5_4
+  - s53
+  - *id004
+- - h5_5
+  - s53
+  - *id004
+- - h5_6
+  - s53
+  - *id004
+- - h5_7
+  - s54
+  - *id004
+- - h5_8
+  - s54
+  - *id004
+- - h5_9
+  - s54
+  - *id004
+- - s51
+  - S5:11
+- - s61
+  - s62
+- - s62
+  - s63
+- - s62
+  - s64
+- - h6_1
+  - s63
+- - h6_2
+  - s63
+- - h6_3
+  - s63
+- - h6_4
+  - s64
+- - h6_5
+  - s64
+- - h6_6
+  - s64
+- - s61
+  - S1:12
+- - s71
+  - s72
+- - s72
+  - s73
+- - h7_1
+  - s73
+- - h7_2
+  - s73
+- - h7_3
+  - s73
+- - h7_4
+  - s73
+- - s71
+  - S2:12

@@ -1,0 +1,25 @@
+# Scale follow-up (configs/experiments/scale2-blind-*): an owner-blind fault that no
+# carrier's monitor sees. metro, the carrier right after the customer's ISP, drops only the customer's
+# web traffic to the service, on every metro switch. The customer's other traffic keeps flowing both
+# ways (an iperf3 flow from the customer to the web server and one back), so the orders are a small
+# share of every carrier's packets and the tx_pps z-scores see no drop. The ISP's probe runs from its
+# monitoring host, not the customer's address, so it stays green. Only cloud's order totals fall: under
+# monitors, cloud, which owns the service but not the fault, is the one organization paged.
+description: Every switch of metro drops the customer's web traffic to the service; the customer's other traffic still flows.
+topology: [chain-3, chain-8, chain-12]   # metro's switches, and the hosts client and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # legitimate policy, as in scale-blind-blackhole
+  # ip_dst stays outside the service's address, so it never overlaps the fault's match
+  - {target: {org: metro, role: core}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: flow_rule
+    class: acl_misconfiguration
+    target: {org: metro, role: core}
+    params: {match: {protocol: tcp, ip_src: '${customer_ip}', ip_dst: '${service_ip}', tcp_dst: 80}, actions: [drop]}
+workloads:
+  - {kind: orders}
+  # the customer's other traffic, both ways: it keeps the carriers' packet rates up while the orders fail
+  - {kind: flows, name: bulk-up, client: client, server: web, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: flows, name: bulk-down, client: web, server: client, protocol: udp, rate_mbit: 2, max_loss_pct: 5, port: 5202}

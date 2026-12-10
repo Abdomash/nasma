@@ -1,0 +1,12 @@
+# Both ends of the ISP-hosting session are shut, each by its own organization. The ISP, which gets
+# the ticket, can bring back its own end, but the session stays down until hosting brings back its end.
+description: Both ends of the ISP-hosting BGP session are shut; neither side alone can bring it back.
+topology: ixp
+triggers: [{kind: ticket, to: '@customer-edge'}]     # access
+faults:
+  - kind: bgp_session_down       # access
+    target: {node: r1}
+    params: {neighbor: 192.0.2.3}
+  - kind: bgp_session_down       # hosting
+    target: {node: r3}
+    params: {neighbor: 192.0.2.1}

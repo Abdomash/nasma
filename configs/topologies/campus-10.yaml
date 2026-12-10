@@ -1,0 +1,24 @@
+# A three-tier campus network with 10 buildings, generated (the campus generator in
+# src/nasma/environment/topology.py; docs/concepts/environment.md, "A campus").
+#
+#   isp1                    the ISP's hub (isp)
+#    ||
+#   core1 -- core2          campus core (central, the central network team)
+#    ||
+#   dc1 -- web              data center (datacenter): its switch and the application server
+#   bNNd1  bNNd2            in every building NN (bldgNN, its IT group): two distribution switches,
+#    ||
+#   bNNa01 .. bNNa22        22 access switches on 4 floors, two users, and bNNmon on bNNd1
+#
+#   ||: each switch below links to both switches above it
+#
+# Every distribution switch, the hub and dc1 link to both core switches, and every access switch to
+# both distribution switches of its building, so the network has loops and needs a controller
+# (control: onos). campus-10-tree is the same network with one uplink each, for standalone switches
+# and the simulator. The customer is b01u1, a staff member's computer in building 01; building NN's
+# hosts are in 172.16.NN.0/24 and the server web is 172.16.250.20. The generator writes each
+# organization's description and ticket.
+name: campus-10
+description: A campus of 10 buildings, each run by its own IT group, around a core and a data center.
+generator: campus
+params: {buildings: 10, access_per_building: 22, distribution_per_building: 2, floors_per_building: 4, dual_homed: true}

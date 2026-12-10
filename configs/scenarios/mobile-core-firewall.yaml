@@ -1,0 +1,8 @@
+description: The application server's firewall drops the subscriber; the RAN team gets the ticket.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: host_firewall
+    target: {node: web}
+    params: {chain: INPUT, source: '${customer_ip}', protocol: tcp, dport: 80, action: DROP}

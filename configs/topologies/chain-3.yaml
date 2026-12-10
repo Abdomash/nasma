@@ -1,0 +1,10 @@
+# chain-5 with 3 organizations in a row, for the scale series (configs/experiments/scale-orgs-*).
+# Every chain in the series starts with isp and metro and ends with cloud, so a scenario that names
+# metro's switches (m21, m22) runs on each size with the fault at the same distance from the customer.
+name: chain-3
+generator: chain
+params: {orgs: [isp, metro, cloud], switches_per_org: 2}
+orgs:
+  isp: {description: the customer's ISP}
+  metro: {description: the metro network operator}
+  cloud: {description: the cloud provider hosting the service}

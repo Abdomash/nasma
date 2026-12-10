@@ -1,0 +1,8 @@
+description: A cell-site gateway's uplink to the transport ring is down; subscribers on it lose the application.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: port_down
+    class: uplink_down
+    target: {link: [g1, t1]}

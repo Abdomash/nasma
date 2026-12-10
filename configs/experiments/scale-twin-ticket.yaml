@@ -1,0 +1,21 @@
+# Scale series at a realistic size: a testbed topology's twin
+# on Mininet under ONOS, with each scenario's own ticket (to the customer's provider or the service's owner). Alerts are only recorded.
+# Its links carry the testbed's delays and rates, so the kernel needs netem (nasma doctor).
+#   scripts/parallel --onos-running 8 configs/experiments/scale-twin-ticket.yaml --output runs/study-v1
+description: Scale series on a testbed topology's twin, tickets, four low-cost models.
+topology: netfaultbed-twin-mobile_v1
+scenarios: [testbed-cell-outage, testbed-core-blackhole, testbed-gateway-uplink-down, testbed-service-firewall, testbed-transport-blackhole]
+treatments: [native, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+workloads: [{kind: orders}]   # the testbed's path probes exist only on the hardware
+monitors: netfaultbed-twin-noc   # alerts are recorded; no agent sees them
+repeats: 3
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

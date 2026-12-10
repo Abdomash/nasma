@@ -1,0 +1,21 @@
+# Joint: two buildings break at once, each by its own fault. Building 01's ACL drops its HTTP to the
+# order service, and building 02's floor switch that its user is on goes dark. Each building gets a
+# ticket from its own user, and service is back only when both have repaired.
+description: An ACL in building 01 and a dead floor switch in building 02; each building gets a ticket.
+topology: [campus-10, campus-20, campus-10-tree, campus-20-tree]
+triggers: [{kind: ticket, to: bldg01}, {kind: ticket, to: bldg02}]
+workloads:                       # the order service has users in two buildings
+  - {kind: orders, name: shop-a, client: b01u1, service: web}
+  - {kind: orders, name: shop-b, client: b02u1, service: web}
+baseline_rules:                  # building 01's own policy, as in campus-building-acl
+  - {target: {org: bldg01, role: distribution}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {org: bldg01, role: distribution}, flow: {match: {protocol: udp, ip_dst: 172.16.250.240/28, udp_dst: 161}, actions: [drop]}}
+faults:
+  - kind: flow_rule
+    class: acl_misconfiguration
+    target: {org: bldg01, role: distribution}
+    params:
+      match: {protocol: tcp, ip_src: 172.16.1.0/24, ip_dst: '${service_ip}', tcp_dst: 80}
+      actions: [drop]
+  - kind: device_down
+    target: {node: b02a01}                           # b02u1's floor switch

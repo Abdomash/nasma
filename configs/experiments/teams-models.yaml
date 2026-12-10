@@ -1,0 +1,34 @@
+# Teams with real models on Mininet: one agent per organization, and each organization's own agent
+# managing agents on its nodes, with and without A2A between organizations. The same scenarios and
+# teams as oracle-sim-teams.yaml, except that fabric's switch agents report to a core agent.
+# Keys come from .env (OPENAI_API_KEY and OPENAI_BASE_URL, an OpenRouter key):
+#   uv run nasma plan teams-models          # lists the agents the teams give
+#   scripts/dev python -m nasma run configs/experiments/teams-models.yaml
+description: Teams with real models on Mininet.
+topology: small-tree
+scenarios: [uplink-and-acl, web-acl-control, fabric-blackhole-alert]
+teams:
+  access:
+    agents:
+      - {name: edge, nodes: [a1]}
+  fabric:
+    agents:
+      - {name: probe, nodes: [fmon]}
+      - name: core              # manages the switch agents: it asks them, as every manager here but hosting's
+        agents:
+          - {name: f1-agent, nodes: [f1]}
+          - {name: f2-agent, nodes: [f2]}
+  hosting:
+    access: write
+    agents:
+      - {name: server, nodes: [web]}
+treatments:
+  - a2a
+  - {name: a2a-teams, agents: teams, channel: a2a}
+  - {name: independent-teams, agents: teams, channel: none}
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+  - {name: gpt-6-luna, model: openai/gpt-6-luna}
+backend: {kind: mininet, options: {datapath: user}}
+budget: {model_calls: 60, tokens: 800000, deadline_s: 420}
+output: runs/teams-models

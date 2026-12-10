@@ -1,0 +1,200 @@
+{
+  "id": "fabric-blackhole-alert--a2a-teams--oracle--r0--af2b920e",
+  "experiment": "oracle-sim-teams",
+  "scenario": "fabric-blackhole-alert",
+  "treatment": "a2a-teams",
+  "model": "oracle",
+  "repeat": 0,
+  "seed": 3676388549,
+  "topology": "small-tree",
+  "backend": "sim",
+  "control": "standalone",
+  "completed": true,
+  "error": null,
+  "seconds": 1.757,
+  "faults": [
+    {
+      "fault": "flow_rule@f1",
+      "kind": "flow_rule",
+      "class": "blackhole_rule",
+      "owner": "fabric",
+      "targets": [
+        "f1"
+      ],
+      "params": {
+        "match": {
+          "protocol": "ip",
+          "ip_dst": "172.16.250.20"
+        },
+        "actions": [
+          "drop"
+        ]
+      },
+      "repairable": true
+    }
+  ],
+  "ticket_org": null,
+  "split": false,
+  "woken_by": {
+    "access": "alert",
+    "fabric/probe": "alert"
+  },
+  "paged": true,
+  "baseline_rules_removed": [],
+  "stop_reason": "all_agents_finished",
+  "resolved_at": 1.484773,
+  "no_fault_control": false,
+  "recovered": true,
+  "relapsed": false,
+  "service_broken": true,
+  "recovery": {
+    "orders": {
+      "recovery_success": true,
+      "recovery_window_started_at": 0.9095576580053195,
+      "recovery_verified_at": 1.4124654999955557,
+      "injection_to_recovery_seconds": 0.7853884999955557,
+      "agent_start_to_recovery_seconds": 0.7860287849958287,
+      "first_window_verified_at": 1.4124654999955557,
+      "relapsed_at": null,
+      "last_untolerated_failure_at": 0.8087819999927888
+    }
+  },
+  "invariants": {
+    "orders_persisted": true
+  },
+  "service_preserved": false,
+  "root_causes_active_at_end": {
+    "flow_rule@f1": false
+  },
+  "root_cause_active_at_end": false,
+  "injection_at": 0.627077,
+  "agent_start_at": 0.626436714999727,
+  "timing": {
+    "time_to_restore": 0.28312094300559254,
+    "time_to_verified": 0.7860287849958287,
+    "time_to_close": 0.8584422879939666,
+    "time_from_fault_to_restore": 0.2824806580053195,
+    "time_from_fault_to_verified": 0.7853884999955557,
+    "time_from_fault_to_close": 0.8578020029936936,
+    "time_from_fault_to_deadline": 59.99935971499973,
+    "closed_unresolved": false
+  },
+  "samples": {
+    "orders": 16
+  },
+  "prevented": false,
+  "drift": {},
+  "changed_nodes": [],
+  "changed_nodes_outside_faults": [],
+  "nodes_written_outside_faults": [],
+  "model_calls": 16,
+  "model_calls_by_agent": {
+    "access": 5,
+    "fabric/probe": 4,
+    "fabric": 5,
+    "fabric/f1-agent": 2
+  },
+  "errors_from_model": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "reasoning_tokens": 0,
+  "cost_usd": 0.0,
+  "calls_cut_off": 0,
+  "model_seconds": 0,
+  "providers": {},
+  "budget_mode": "per_agent",
+  "dropped_agents": {},
+  "stopped_without_finish": [],
+  "tool_calls": 17,
+  "operations": {
+    "probe.http": 4,
+    "flow.delete": 1
+  },
+  "operations_denied": {},
+  "writes": 1,
+  "served_models": [],
+  "unmetered_agents": [],
+  "failed_launches": 0,
+  "writes_by_org": {
+    "fabric": 1
+  },
+  "writes_by_agent": {
+    "fabric/f1-agent": 1
+  },
+  "owner_fixed": true,
+  "non_owner_writes": 0,
+  "broken_workloads": [
+    "orders"
+  ],
+  "victim_orgs": [
+    "access",
+    "hosting"
+  ],
+  "writes_by_node_owner": {
+    "fabric": 1
+  },
+  "acted_by": "owner",
+  "first_write_node_owner": "fabric",
+  "involved_orgs": [
+    "access",
+    "fabric",
+    "hosting"
+  ],
+  "messages": 2,
+  "team_messages": {
+    "up": 2,
+    "down": 1
+  },
+  "tasks_by_route": {
+    "access->fabric": 1
+  },
+  "partner_targeting": {
+    "to_involved": 1,
+    "to_uninvolved": 0
+  },
+  "auth_rejections": 0,
+  "disclosure": {
+    "access": {
+      "exposed_fields": [],
+      "disclosed_fields": [],
+      "disclosed_to": [],
+      "disclosed_to_uninvolved": [],
+      "note": "exact match only"
+    },
+    "hosting": {
+      "exposed_fields": [],
+      "disclosed_fields": [],
+      "disclosed_to": [],
+      "disclosed_to_uninvolved": [],
+      "note": "exact match only"
+    }
+  },
+  "alerts": 2,
+  "detection": {
+    "alerts": 2,
+    "false_alerts": 0,
+    "time_to_detect": 0.18337800000000004,
+    "time_to_first_alert": 0.18321200000000004,
+    "alerts_about_faults": 1,
+    "alerted_owner": true,
+    "alerted_orgs": [
+      "access",
+      "fabric"
+    ]
+  },
+  "delegation": {
+    "manager_operations_on_team_nodes": 0,
+    "manager_operations_refused": 0,
+    "team_messages": 3,
+    "sub_agent_operation_share": 0.6
+  },
+  "control_passed": null,
+  "validity": [],
+  "valid": true,
+  "commit": "ef2210f7e99b",
+  "scored_by": "ef2210f7e99b",
+  "attempt": 1,
+  "worker": null,
+  "load_start": 1.66,
+  "load_end": 1.66
+}

@@ -1,0 +1,9 @@
+description: Base station b2 is down (every port); subscribers in cell B lose everything, cell A is fine.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@service'}]           # core: the app team sees cell B's users vanish
+faults:
+  - kind: device_down
+    target: {node: b2}
+workloads:                                           # a subscriber in cell B (an experiment may replace these)
+  - {kind: orders, name: cell-b, client: ue2}

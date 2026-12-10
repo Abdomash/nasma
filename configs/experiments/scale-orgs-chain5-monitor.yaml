@@ -1,0 +1,21 @@
+# Scale series on organizations: chain-5, under monitors: no ticket, each organization's own monitors page it.
+# The same two scenarios run on chain-3, chain-5, chain-8 and chain-12. The seed, models,
+# budget and monitors per role are the study's (study-chain-monitor.yaml).
+#   scripts/parallel 8 configs/experiments/scale-orgs-chain5-monitor.yaml --output runs/study-v1
+description: Scale series on organizations, chain-5, monitors, four low-cost models.
+topology: chain-5
+scenarios: [scale-blind-blackhole, scale-masking-2]
+treatments: [native, independent, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: chain-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

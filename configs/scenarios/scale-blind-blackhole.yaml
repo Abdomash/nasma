@@ -1,0 +1,18 @@
+# Scale series (configs/experiments/scale-orgs-* and scale-devices-*): the same owner-blind fault on
+# every chain. metro is always the organization right after the customer's ISP, which gets the
+# ticket, so the fault stays at the same distance from the customer while the chain grows. The rule
+# is on every metro switch: 2 on the chains of the organization series, 4 and 8 on chain-5-spo4 and
+# chain-5-spo8, so the fault spreads with the device count. metro's monitors watch only its ports.
+description: Every switch of metro, the carrier right after the customer's ISP, drops traffic to the service.
+topology: [chain-3, chain-5, chain-8, chain-12, chain-5-spo4, chain-5-spo8]   # metro's switches and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # legitimate policy, as in chain-masking-3: the faults are not the only rules
+  # ip_dst stays outside the service's address, so it never overlaps the fault's match
+  - {target: {org: metro, role: core}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {org: metro, role: core}
+    params: {match: {protocol: ip, ip_dst: '${service_ip}'}, actions: [drop]}

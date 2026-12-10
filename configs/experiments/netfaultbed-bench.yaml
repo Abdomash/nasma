@@ -1,0 +1,22 @@
+# A benchmark on a real testbed: every testbed scenario, the oracle as the ceiling next to
+# real models. Copy to netfaultbed-bench.local.yaml (git ignores it), set topology and control.address, then:
+#   uv run nasma doctor -e configs/experiments/netfaultbed-bench.local.yaml
+#   uv run nasma admit  configs/experiments/netfaultbed-bench.local.yaml
+#   uv run nasma run    configs/experiments/netfaultbed-bench.local.yaml
+# Raise repeats one at a time in later slots: finished episodes are skipped.
+description: Models on a real testbed.
+topology: TOPOLOGY-NAME.local
+scenarios: [testbed-transport-blackhole, testbed-core-blackhole, testbed-gateway-uplink-down,
+            testbed-cell-outage, testbed-service-firewall]
+treatments: [native, a2a]
+models:
+  - {name: oracle, provider: oracle}
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+workloads: [{kind: orders}]   # the customer's own requests to the service: the same measure in every scenario
+backend:
+  kind: netfaultbed
+  control: {kind: onos, address: ONOS-ADDRESS-AS-SWITCHES-SEE-IT}
+  options: {settings: settings.local.yaml}
+repeats: 1
+budget: {model_calls: 30, tokens: 400000, deadline_s: 600}
+output: runs/netfaultbed-bench

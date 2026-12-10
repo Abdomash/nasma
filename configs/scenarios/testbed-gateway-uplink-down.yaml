@@ -1,0 +1,10 @@
+# For a real testbed: the imported topology (or its twin). The customer's pod reaches the
+# transport ring through one uplink, so this cuts the customer off the service.
+description: The customer's cell-site gateway has lost its uplink to the transport ring; the service owner gets the ticket.
+topology: [netfaultbed-mobile_v1.local, netfaultbed-twin-mobile_v1]   # the imported topology and its twin
+control: onos
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: port_down
+    class: uplink_down
+    target: {link: [s11, S3]}

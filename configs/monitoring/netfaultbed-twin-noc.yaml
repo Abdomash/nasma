@@ -1,0 +1,32 @@
+# What each organization of the testbed twin watches, as its own operations center would, in the
+# style of mobile-noc. Each organization reads only what it owns (sensors run under its own read-only
+# access), and its alerts go only to itself. The RAN owns no host here (every host behind its cells is
+# a subscriber's), so it watches its cell sites' ports only. Experiments with this profile run the
+# orders workload: core's order-service totals need it. The order service's /stats counts orders
+# only, so no rule here reads requests_ps.
+monitors:
+  - org: ran                     # the mobile operator: its four RAN clusters' ports
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # s11-s14 s21-s24 s31-s34 s51-s54
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: ran
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: transport               # the carrier: its own ring's ports only, no application knowledge
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # S3 S4 S5
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: core                    # the service's owner: its order service, read on the server, and its switches
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: h7_3, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # S1 S2 s61-s64 s71-s73
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: edge                    # the edge provider: its own site's switches
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # s41 s42 s43
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}

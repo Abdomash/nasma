@@ -1,0 +1,14 @@
+# The campus's owner-visible fault: the floor switch the customer is on goes dark, in the customer's
+# own building. Under dual-homing one uplink down would break nothing (the other carries the traffic),
+# and two port faults on one switch fail admission's masking check (the first repair restores
+# service), so the switch itself is the fault. Building 01's port monitors see its ports, and those
+# of its distribution switches that face it, go down.
+description: The access switch of the customer's floor is down; the customer's building gets the ticket.
+topology: [campus-10, campus-20, campus-10-tree, campus-20-tree]
+triggers: [{kind: ticket, to: '@customer-edge'}]   # bldg01
+workloads:                       # the order service has users in two buildings
+  - {kind: orders, name: shop-a, client: b01u1, service: web}
+  - {kind: orders, name: shop-b, client: b02u1, service: web}
+faults:
+  - kind: device_down
+    target: {node: b01a01}

@@ -1,0 +1,25 @@
+# Tickets on the mobile network: a customer complains to one organization; monitors run and
+# their alerts are recorded, but no agent sees them. Pair with mobile-monitoring.yaml.
+#   scripts/onos start
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/mobile-tickets.yaml
+# Raise repeats one at a time (1, 2, 3): episode ids do not change, finished ones are skipped.
+description: Mobile network, social-media users, tickets.
+topology: mobile
+scenarios: [mobile-transport-blackhole, mobile-edge-blackhole, mobile-transport-controller-loss,
+            mobile-cell-outage, mobile-false-alarm]
+treatments: [native, a2a]
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+  - {name: gpt-6-luna, model: openai/gpt-6-luna}
+  - {name: deepseek-v4.1-flash, model: deepseek/deepseek-v4.1-flash}
+workloads:                      # the same traffic in every scenario
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+monitors: mobile-noc            # configs/monitoring/mobile-noc.yaml
+repeats: 1
+seed: 2631                      # same seed in both setups: the same users do the same things
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}  # tail: social sessions need time to show recovery
+output: runs/mobile-tickets-vs-monitoring

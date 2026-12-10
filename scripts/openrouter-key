@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Check the OpenRouter key in .env before a launch: its credit limit, usage and what remains.
+
+  scripts/openrouter-key             # exits 1 when less than $15 remains, or the key has no limit
+  scripts/openrouter-key --min 30
+
+It reads OPENAI_API_KEY from the repository's .env (or the environment when .env has none), the key
+the dev container uses. That is the reverse of `nasma run` on the host, where the environment wins.
+It asks GET https://openrouter.ai/api/v1/key. It never prints the key. A key that hits its limit
+mid-launch fails every model call, so every episode it touches goes invalid.
+Exit codes: 0 enough credit, 1 under the minimum or no limit, 2 no key or the request failed.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+URL = 'https://openrouter.ai/api/v1/key'
+REPO = Path(__file__).resolve().parent.parent
+
+
+def dotenv(path: Path) -> dict[str, str]:
+    """KEY=value lines, with an optional `export`, and quotes or a ` # comment` after the value stripped."""
+    out = {}
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            line = line.strip().removeprefix('export ').strip()
+            if line and not line.startswith('#') and '=' in line:
+                k, v = line.split('=', 1)
+                v = v.strip()
+                if v[:1] in ('"', "'") and v[0] in v[1:]:
+                    v = v[1 : v.index(v[0], 1)]
+                else:
+                    v = re.split(r'\s#', v, maxsplit=1)[0].rstrip()
+                out[k.strip()] = v
+    return out
+
+
+def verdict(data: dict, minimum: float) -> tuple[int, str]:
+    """The exit code and the line to print, from the response's `data`."""
+    limit, usage = data.get('limit'), data.get('usage') or 0.0
+    if limit is None:
+        return 1, f'usage ${usage:.2f}, no credit limit on this key: set one in OpenRouter for a study key'
+    remaining = data.get('limit_remaining')
+    remaining = limit - usage if remaining is None else remaining
+    line = f'limit ${limit:.2f}, usage ${usage:.2f}, remaining ${remaining:.2f}'
+    if remaining < minimum:
+        return 1, f'{line}: under the ${minimum:g} minimum'
+    return 0, line
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--min', type=float, default=15.0, help='dollars that must remain (default 15)')
+    args = parser.parse_args(argv)
+    env = {**os.environ, **dotenv(REPO / '.env')}
+    key, base = env.get('OPENAI_API_KEY'), env.get('OPENAI_BASE_URL', '')
+    if not key:
+        print('no OPENAI_API_KEY in .env or the environment', file=sys.stderr)
+        return 2
+    if 'openrouter.ai' not in base:  # don't send another provider's key to OpenRouter
+        print(f'OPENAI_BASE_URL is {base or "unset"}, not OpenRouter: nothing to check', file=sys.stderr)
+        return 2
+    request = urllib.request.Request(URL, headers={'Authorization': f'Bearer {key}'})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.load(response).get('data') or {}
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        print(f'{URL}: {e}', file=sys.stderr)
+        return 2
+    code, line = verdict(data, args.min)
+    print(f'OpenRouter key: {line}', file=sys.stderr if code else sys.stdout)
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

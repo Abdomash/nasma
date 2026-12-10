@@ -1,0 +1,17 @@
+# Misattributed: the application server's firewall drops building 01's subnet, so the building looks
+# at fault. The ticket goes to building 01, whose own probe fails too, while every other building
+# works. The data-center team still gets orders from building 02, so its order-rate rule stays quiet.
+description: The data center's server firewall drops the customer's building's subnet; the building gets the ticket.
+topology: [campus-10, campus-20, campus-10-tree, campus-20-tree]
+triggers: [{kind: ticket, to: '@customer-edge'}]   # bldg01
+workloads:                       # the order service has users in two buildings
+  - {kind: orders, name: shop-a, client: b01u1, service: web}
+  - {kind: orders, name: shop-b, client: b02u1, service: web}
+baseline_rules:                  # the server's own policy: the fault is one rule among several
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: udp, dport: 161, action: DROP}}
+faults:
+  - kind: host_firewall
+    target: {node: web}
+    params: {chain: INPUT, source: 172.16.1.0/24, protocol: tcp, dport: 80, action: DROP}

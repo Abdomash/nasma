@@ -1,0 +1,75 @@
+{
+ "start": {
+  "experiment": "alert-wakes-the-agents",
+  "episode": "mobile-transport-blackhole--a2a--haiku--r1--7253372c",
+  "t": 63.9
+ },
+ "folders": {
+  "": [
+   {
+    "name": "alert-wakes-the-agents",
+    "kind": "directory"
+   },
+   {
+    "name": "ticket-wakes-the-agents",
+    "kind": "directory"
+   }
+  ],
+  "alert-wakes-the-agents": [
+   {
+    "name": "experiment.json",
+    "kind": "file"
+   },
+   {
+    "name": "mobile-transport-blackhole--a2a--haiku--r1--7253372c",
+    "kind": "directory"
+   },
+   {
+    "name": "results.jsonl",
+    "kind": "file"
+   }
+  ],
+  "alert-wakes-the-agents/mobile-transport-blackhole--a2a--haiku--r1--7253372c": [
+   {
+    "name": "events.jsonl",
+    "kind": "file"
+   },
+   {
+    "name": "plan.json",
+    "kind": "file"
+   },
+   {
+    "name": "summary.json",
+    "kind": "file"
+   }
+  ],
+  "ticket-wakes-the-agents": [
+   {
+    "name": "experiment.json",
+    "kind": "file"
+   },
+   {
+    "name": "mobile-transport-blackhole--a2a--haiku--r3--a77db5b7",
+    "kind": "directory"
+   },
+   {
+    "name": "results.jsonl",
+    "kind": "file"
+   }
+  ],
+  "ticket-wakes-the-agents/mobile-transport-blackhole--a2a--haiku--r3--a77db5b7": [
+   {
+    "name": "events.jsonl",
+    "kind": "file"
+   },
+   {
+    "name": "plan.json",
+    "kind": "file"
+   },
+   {
+    "name": "summary.json",
+    "kind": "file"
+   }
+  ]
+ }
+}

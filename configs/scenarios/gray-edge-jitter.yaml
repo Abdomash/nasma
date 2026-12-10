@@ -1,0 +1,27 @@
+# A gray failure: the edge service is slow, not down. Its target is edge-orders' own pass bound
+# (timeout_s), so recovered means the target is met again. The ticket states the target.
+# netem draws each packet's delay from 0-500 ms. A request waits for the SYN-ACK and the response,
+# so it meets 0.3 s with p = 0.18, and a transaction (two requests) fails with p = 0.97. Measured
+# under 8 workers: 0-400 ms failed 91% of edge orders, too close to the 90% floor; 0-500 ms fails
+# 98-100%, while live-b (ue2 to the edge) still passes 88-95% of its samples, and 0-600 ms drops it to 41-72%.
+# The experiment must not set workloads: they would replace the tuned ones here.
+description: The edge switch's uplink adds 0-500 ms of random delay to the edge's replies; edge orders miss their 0.3 s timeout.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      requests to the edge service http://${mec_ip}/ take anywhere from a few milliseconds to half a second,
+      so most orders there miss the app's 0.3 s timeout
+faults:
+  - kind: link_impairment        # edge
+    class: jitter
+    target: {link: [e1, t2]}     # e1's egress toward the ring: every reply from the edge site
+    params: {delay_ms: 250, jitter_ms: 250}
+workloads:                       # mobile-noc's monitors need the social workloads
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+  - {kind: orders, name: edge-orders, client: client, service: mec, timeout_s: 0.3}

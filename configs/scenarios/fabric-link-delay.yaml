@@ -1,0 +1,8 @@
+description: A 2 s queueing delay on the core link toward the ISP; pings succeed slowly, orders time out.
+topology: small-tree
+triggers: [{kind: ticket, to: access}]
+faults:
+  - kind: link_impairment
+    class: high_latency
+    target: {link: [f2, f1]}
+    params: {delay_ms: 2000}

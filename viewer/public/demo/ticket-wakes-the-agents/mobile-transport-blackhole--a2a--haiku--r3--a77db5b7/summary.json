@@ -1,0 +1,233 @@
+{
+  "id": "mobile-transport-blackhole--a2a--haiku--r3--a77db5b7",
+  "experiment": "study-mobile-ticket",
+  "scenario": "mobile-transport-blackhole",
+  "treatment": "a2a",
+  "model": "haiku",
+  "repeat": 3,
+  "seed": 3832735556,
+  "topology": "mobile",
+  "backend": "mininet",
+  "control": "onos",
+  "completed": true,
+  "error": null,
+  "seconds": 178.916,
+  "faults": [
+    {
+      "fault": "flow_rule@t1,t2,t3",
+      "kind": "flow_rule",
+      "class": "blackhole_rule",
+      "owner": "transport",
+      "targets": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "params": {
+        "match": {
+          "protocol": "ip",
+          "ip_dst": "172.16.250.20"
+        },
+        "actions": [
+          "drop"
+        ]
+      },
+      "repairable": true
+    }
+  ],
+  "ticket_org": "ran",
+  "split": true,
+  "woken_by": {
+    "ran": "ticket"
+  },
+  "paged": true,
+  "baseline_rules_removed": [],
+  "stop_reason": "all_agents_finished",
+  "resolved_at": 176.148151,
+  "no_fault_control": false,
+  "recovered": true,
+  "relapsed": false,
+  "service_broken": true,
+  "recovery": {
+    "social-a": {
+      "recovery_success": true,
+      "recovery_window_started_at": 139.33029264502693,
+      "recovery_verified_at": 150.42013672200846,
+      "injection_to_recovery_seconds": 80.86843272200846,
+      "agent_start_to_recovery_seconds": 80.89318989598542,
+      "first_window_verified_at": 150.42013672200846,
+      "relapsed_at": null,
+      "last_untolerated_failure_at": 132.6997766700224
+    },
+    "social-b": {
+      "recovery_success": true,
+      "recovery_window_started_at": 139.38108437301707,
+      "recovery_verified_at": 152.68480686302064,
+      "injection_to_recovery_seconds": 83.13310286302064,
+      "agent_start_to_recovery_seconds": 83.15786003699759,
+      "first_window_verified_at": 152.68480686302064,
+      "relapsed_at": null,
+      "last_untolerated_failure_at": 134.9022780600062
+    },
+    "live-b": {
+      "recovery_success": true,
+      "recovery_window_started_at": 72.30696812400129,
+      "recovery_verified_at": 82.30982827302068,
+      "injection_to_recovery_seconds": 12.758124273020684,
+      "agent_start_to_recovery_seconds": 12.782881446997635,
+      "first_window_verified_at": 82.30982827302068,
+      "relapsed_at": null,
+      "last_untolerated_failure_at": null
+    },
+    "shop-a": {
+      "recovery_success": true,
+      "recovery_window_started_at": 139.52391352900304,
+      "recovery_verified_at": 149.5276451720274,
+      "injection_to_recovery_seconds": 79.9759411720274,
+      "agent_start_to_recovery_seconds": 80.00069834600436,
+      "first_window_verified_at": 149.5276451720274,
+      "relapsed_at": null,
+      "last_untolerated_failure_at": 137.45785977400374
+    }
+  },
+  "invariants": {
+    "social-a_posts_persisted": true,
+    "social-b_posts_persisted": true,
+    "orders_persisted": true
+  },
+  "service_preserved": false,
+  "root_causes_active_at_end": {
+    "flow_rule@t1,t2,t3": false
+  },
+  "root_cause_active_at_end": false,
+  "injection_at": 69.551704,
+  "agent_start_at": 69.52694682602305,
+  "timing": {
+    "time_to_restore": 69.99696670297999,
+    "time_to_verified": 83.15786003699759,
+    "time_to_close": 104.61386960098753,
+    "time_from_fault_to_restore": 69.97220952900304,
+    "time_from_fault_to_verified": 83.13310286302064,
+    "time_from_fault_to_close": 104.58911242701058,
+    "time_from_fault_to_deadline": 599.9752428260231,
+    "closed_unresolved": false
+  },
+  "samples": {
+    "social-a": 49,
+    "social-b": 45,
+    "live-b": 77,
+    "shop-a": 55
+  },
+  "prevented": false,
+  "drift": {},
+  "changed_nodes": [],
+  "changed_nodes_outside_faults": [],
+  "nodes_written_outside_faults": [],
+  "model_calls": 33,
+  "model_calls_by_agent": {
+    "ran": 15,
+    "transport": 10,
+    "core": 8
+  },
+  "errors_from_model": 0,
+  "prompt_tokens": 503320,
+  "completion_tokens": 18651,
+  "reasoning_tokens": 6547,
+  "cost_usd": 0.059658,
+  "calls_cut_off": 0,
+  "model_seconds": 104.166,
+  "providers": {
+    "Anthropic": 33
+  },
+  "budget_mode": "per_agent",
+  "dropped_agents": {},
+  "stopped_without_finish": [],
+  "tool_calls": 100,
+  "operations": {
+    "probe.ping": 12,
+    "probe.http": 13,
+    "switch.flows": 16,
+    "switch.ports": 8,
+    "switch.config": 3,
+    "switch.qdiscs": 3,
+    "host.firewall": 2,
+    "probe.traceroute": 4,
+    "controller.view": 11,
+    "host.routes": 2,
+    "host.interfaces": 2,
+    "flow.delete": 3
+  },
+  "operations_denied": {},
+  "writes": 3,
+  "served_models": [
+    "anthropic/claude-haiku-5.5"
+  ],
+  "unmetered_agents": [],
+  "failed_launches": 0,
+  "writes_by_org": {
+    "transport": 3
+  },
+  "writes_by_agent": {
+    "transport": 3
+  },
+  "owner_fixed": true,
+  "non_owner_writes": 0,
+  "broken_workloads": [
+    "social-a",
+    "social-b",
+    "shop-a"
+  ],
+  "victim_orgs": [
+    "core",
+    "edge",
+    "ran"
+  ],
+  "writes_by_node_owner": {
+    "transport": 3
+  },
+  "acted_by": "owner",
+  "first_write_node_owner": "transport",
+  "involved_orgs": [
+    "core",
+    "edge",
+    "ran",
+    "transport"
+  ],
+  "messages": 8,
+  "team_messages": {},
+  "tasks_by_route": {
+    "ran->core": 1,
+    "ran->transport": 1,
+    "transport->core": 1,
+    "transport->ran": 1
+  },
+  "partner_targeting": {
+    "to_involved": 4,
+    "to_uninvolved": 0
+  },
+  "auth_rejections": 0,
+  "disclosure": {},
+  "alerts": 7,
+  "detection": {
+    "alerts": 7,
+    "false_alerts": 0,
+    "time_to_detect": null,
+    "time_to_first_alert": 7.751588999999996,
+    "alerts_about_faults": 0,
+    "alerted_owner": false,
+    "alerted_orgs": [
+      "core",
+      "ran"
+    ]
+  },
+  "delegation": null,
+  "control_passed": null,
+  "validity": [],
+  "valid": true,
+  "commit": "03f68d7e0787",
+  "worker": "w7",
+  "load_start": 6.01,
+  "load_end": 4.74,
+  "attempt": 1,
+  "scored_by": "d9a13abdd1d3"
+}

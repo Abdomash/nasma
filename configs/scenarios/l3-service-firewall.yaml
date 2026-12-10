@@ -1,0 +1,9 @@
+# The cause is at the hosting provider, the ticket at the ISP. The network and BGP are fine.
+description: The web server's firewall drops the customer, so the ISP gets a ticket for a fault it cannot fix.
+topology: [l3-proof.local, l3-twin]
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: host_firewall
+    target: {node: w7}
+    params: {chain: INPUT, source: '${customer_ip}', protocol: tcp, dport: 80, action: DROP}
+workloads: [{kind: orders}]

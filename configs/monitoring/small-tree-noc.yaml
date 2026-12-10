@@ -1,0 +1,35 @@
+# What each organization of the small-tree network watches, as its own operations center would.
+# Each organization reads only what it owns (sensors run under its own read-only access), and its
+# alerts go only to itself. hosting's app totals come from the order service's /stats, which counts
+# orders only: a rule on requests_ps there would read 0 and alert all the time.
+monitors:
+  - org: access                  # the ISP: its edge switch, plus an outside-in check of the service
+    warmup_s: 40                 # from its own monitoring host, as the customer would see it
+    sensors:
+      - {kind: port_counters, every_s: 2}                                         # a1
+      - {kind: probe, host: amon, url: 'http://${service_ip}/', every_s: 3}
+    detector:
+      kind: threshold
+      rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2},
+              {metric: probe_latency_s, above: 0.4, for: 2}]
+  - org: fabric                  # the network operator: its core switches' ports only
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # f1 f2
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: fabric
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: hosting                 # the service's host: its order service, read on the server, and h1
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # h1
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: hosting_b               # the other tenant's host: its switch only
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # b1
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}

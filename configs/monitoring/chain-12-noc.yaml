@@ -1,0 +1,108 @@
+# chain-noc for chain-12: the same monitors per role as chain-5's. Each organization reads only
+# what it owns, and its alerts go only to itself: the ISP its switches plus an outside-in probe from
+# its monitoring host, each carrier its own switches' ports, cloud its order service and switches.
+# cloud's app totals come from the order service's /stats, which counts orders only: a rule on
+# requests_ps there would read 0 and alert all the time.
+monitors:
+  - org: isp
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 2}                                         # i11 i12
+      - {kind: probe, host: mon1, url: 'http://${service_ip}/', every_s: 3}
+    detector:
+      kind: threshold
+      rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2},
+              {metric: probe_latency_s, above: 0.4, for: 2}]
+  - org: metro
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # m21 m22
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: metro
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: regional
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # r31 r32
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: regional
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: national
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # n41 n42
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: national
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: backbone
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # b51 b52
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: backbone
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: transit
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # t61 t62
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: transit
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: subsea
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # s71 s72
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: subsea
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: peering
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # p81 p82
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: peering
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: wholesale
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # w91 w92
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: wholesale
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: scrubbing
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # s101 s102
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: scrubbing
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: cdn
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # c111 c112
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: cdn
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: cloud
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # c121 c122
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: cloud
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}

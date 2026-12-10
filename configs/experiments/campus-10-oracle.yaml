@@ -1,0 +1,17 @@
+# Build check of the campus with 10 buildings on Mininet under ONOS: the oracle, no model, one repeat
+# of every campus scenario. Alerts from campus-10-noc are recorded (no agent sees them), so the run also
+# shows which organizations each fault would page: in campus-core-blackhole every building and the
+# data center, never central.
+#   scripts/onos start          # unless a controller is already running (docker ps)
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/campus-10-oracle.yaml
+description: Build check of campus-10 on Mininet under ONOS, no model.
+topology: campus-10
+scenarios: [campus-access-switch-down, campus-building-acl, campus-core-blackhole, campus-dc-firewall,
+            campus-two-buildings]
+treatments: [native, a2a]
+models: [{name: oracle, provider: oracle}]
+monitors: campus-10-noc   # alerts are recorded; no agent sees them
+repeats: 1
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {deadline_s: 300, tail_s: 25}

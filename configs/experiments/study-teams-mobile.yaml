@@ -1,0 +1,37 @@
+# Organization teams on the mobile network, under monitors. RAN and transport each run
+# a manager with two sub-agents. A manager has no access to its sub-agents' nodes (the default,
+# none): it asks the sub-agent that operates one. The one-agent-per-organization A2A cells are
+# study-mobile-monitor.yaml's rows, with the same seed, workloads and monitors.
+#   scripts/parallel --onos-running 8 configs/experiments/study-teams-mobile.yaml --output runs/study-v1
+description: The mobile network, RAN and transport teams, A2A under monitors.
+topology: mobile
+scenarios: [mobile-transport-blackhole, mobile-cell-outage, mobile-edge-blackhole]
+teams:                          # core and edge keep one agent each
+  ran:                          # the manager keeps the RAN probe ran-mon
+    agents:
+      - {name: cell-a, nodes: [g1, b1]}   # cell site A: client's gateway and base station
+      - {name: cell-b, nodes: [g2, b2]}   # cell site B: ue2's
+  transport:                    # the manager keeps the transport probe tr-mon
+    agents:
+      - {name: ring-a, nodes: [t1, t2]}   # the ring toward cell site A, the core's c1 and the edge site
+      - {name: ring-b, nodes: [t3]}       # the ring toward cell site B and the core's c2
+treatments:
+  - {name: a2a-teams, agents: teams, channel: a2a}
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+workloads:                      # the same traffic in every scenario: mobile-noc's monitors need it
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+monitors: mobile-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

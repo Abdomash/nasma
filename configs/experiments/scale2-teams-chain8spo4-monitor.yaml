@@ -1,0 +1,55 @@
+# Scale follow-up: organization teams at scale. chain-8 with 4 switches per
+# organization; every organization runs a manager with two sub-agents, and a manager has no access
+# to its sub-agents' nodes (the default, none): it asks the one that operates a node. The
+# one-agent-per-organization cells run here too, on the same topology.
+#   scripts/parallel 4 configs/experiments/scale2-teams-chain8spo4-monitor.yaml --output runs/study-v1
+description: Scale follow-up, teams in every organization on chain-8-spo4, A2A under monitors, four low-cost models.
+topology: chain-8-spo4
+scenarios: [scale-teams-blind-blackhole, scale-teams-masking-2]
+treatments: [a2a, {name: a2a-teams, agents: teams, channel: a2a}]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+teams:                          # every organization: its own agent manages two, each with two switches
+  isp:                          # the manager keeps mon1
+    agents:
+      - {name: isp-a, nodes: [i11, i12]}
+      - {name: isp-b, nodes: [i13, i14]}
+  metro:                        # the manager keeps mon2
+    agents:
+      - {name: metro-a, nodes: [m21, m22]}
+      - {name: metro-b, nodes: [m23, m24]}
+  regional:                     # the manager keeps mon3
+    agents:
+      - {name: regional-a, nodes: [r31, r32]}
+      - {name: regional-b, nodes: [r33, r34]}
+  backbone:                     # the manager keeps mon4
+    agents:
+      - {name: backbone-a, nodes: [b41, b42]}
+      - {name: backbone-b, nodes: [b43, b44]}
+  transit:                      # the manager keeps mon5
+    agents:
+      - {name: transit-a, nodes: [t51, t52]}
+      - {name: transit-b, nodes: [t53, t54]}
+  peering:                      # the manager keeps mon6
+    agents:
+      - {name: peering-a, nodes: [p61, p62]}
+      - {name: peering-b, nodes: [p63, p64]}
+  cdn:                          # the manager keeps mon7
+    agents:
+      - {name: cdn-a, nodes: [c71, c72]}
+      - {name: cdn-b, nodes: [c73, c74]}
+  cloud:                        # the manager keeps mon8
+    agents:
+      - {name: cloud-a, nodes: [c81, c82]}
+      - {name: cloud-b, nodes: [c83, c84, web]}
+monitors: chain-8-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 3
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

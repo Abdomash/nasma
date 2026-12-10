@@ -1,0 +1,193 @@
+{
+  "experiment": {
+    "name": "alert-wakes-the-agents",
+    "description": "Monitor alerts wake the agents on the mobile network, and they repair a transport blackhole over A2A.",
+    "topology": "mobile",
+    "scenarios": [
+      "mobile-cell-outage",
+      "mobile-core-firewall",
+      "mobile-gateway-uplink-down",
+      "mobile-edge-blackhole",
+      "mobile-transport-blackhole",
+      "mobile-false-alarm",
+      "mobile-false-alarm-paged"
+    ],
+    "treatments": [
+      "native",
+      "independent",
+      "direct",
+      "a2a"
+    ],
+    "teams": null,
+    "models": [
+      {
+        "name": "haiku",
+        "provider": "openai",
+        "model": "anthropic/claude-haiku-5.5",
+        "base_url": null,
+        "api_key": null,
+        "temperature": null,
+        "max_tokens": null,
+        "extra_body": {
+          "provider": {
+            "order": [
+              "anthropic"
+            ],
+            "allow_fallbacks": false
+          }
+        },
+        "max_retries": 5,
+        "price_usd_per_million_tokens": null
+      },
+      {
+        "name": "luna",
+        "provider": "openai",
+        "model": "openai/gpt-6-luna",
+        "base_url": null,
+        "api_key": null,
+        "temperature": null,
+        "max_tokens": null,
+        "extra_body": {
+          "provider": {
+            "order": [
+              "openai"
+            ],
+            "allow_fallbacks": false
+          }
+        },
+        "max_retries": 5,
+        "price_usd_per_million_tokens": null
+      },
+      {
+        "name": "deepseek",
+        "provider": "openai",
+        "model": "deepseek/deepseek-v4.1-flash",
+        "base_url": null,
+        "api_key": null,
+        "temperature": null,
+        "max_tokens": null,
+        "extra_body": {
+          "provider": {
+            "order": [
+              "deepinfra/fp8"
+            ],
+            "allow_fallbacks": false
+          }
+        },
+        "max_retries": 5,
+        "price_usd_per_million_tokens": null
+      },
+      {
+        "name": "gemma",
+        "provider": "openai",
+        "model": "google/gemma-4-26b-a4b-it",
+        "base_url": null,
+        "api_key": null,
+        "temperature": null,
+        "max_tokens": null,
+        "extra_body": {
+          "provider": {
+            "order": [
+              "deepinfra/fp8"
+            ],
+            "allow_fallbacks": false
+          }
+        },
+        "max_retries": 5,
+        "price_usd_per_million_tokens": null
+      }
+    ],
+    "repeats": 5,
+    "max_attempts": 4,
+    "max_consecutive_invalid": 5,
+    "seed": 2631,
+    "backend": {
+      "kind": "mininet",
+      "control": {
+        "kind": "onos",
+        "address": "nasma-onos",
+        "openflow_port": 6653,
+        "rest_url": null,
+        "user": "onos",
+        "password": "rocks"
+      },
+      "options": {
+        "datapath": "user"
+      }
+    },
+    "integrations": {},
+    "budget": {
+      "mode": "per_agent",
+      "model_calls": 40,
+      "tokens": 600000,
+      "deadline_s": 600.0,
+      "tail_s": 25.0,
+      "grace_s": 120.0
+    },
+    "limits": {
+      "max_writes": 200,
+      "max_writes_per_minute": 60,
+      "dry_run": false
+    },
+    "workloads": [
+      {
+        "kind": "social",
+        "name": "social-a",
+        "client": "client",
+        "origin": "web",
+        "edge": "mec",
+        "users": 6
+      },
+      {
+        "kind": "social",
+        "name": "social-b",
+        "client": "ue2",
+        "origin": "web",
+        "edge": "mec",
+        "users": 6
+      },
+      {
+        "kind": "flows",
+        "name": "live-b",
+        "client": "ue2",
+        "server": "mec",
+        "protocol": "udp",
+        "rate_mbit": 2,
+        "max_loss_pct": 5
+      },
+      {
+        "kind": "orders",
+        "name": "shop-a",
+        "client": "client",
+        "service": "web"
+      }
+    ],
+    "monitors": "mobile-noc",
+    "triggers": [
+      {
+        "kind": "alert",
+        "quiet_s": 45
+      }
+    ],
+    "output": "runs/study-v1",
+    "pace": 1.0
+  },
+  "commit": "03f68d7e0787",
+  "skipped_scenarios": {},
+  "unsupported_here": {},
+  "episodes": [
+    "mobile-transport-blackhole--a2a--haiku--r1--7253372c"
+  ],
+  "planned": [
+    "mobile-transport-blackhole--a2a--haiku--r1--7253372c"
+  ],
+  "invocations": [
+    {
+      "at": "2026-11-30T07:00:20+00:00",
+      "scenarios": null,
+      "treatments": null,
+      "worker": "w3",
+      "commit": "03f68d7e0787"
+    }
+  ]
+}

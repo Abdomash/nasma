@@ -1,0 +1,11 @@
+description: Every transport node drops traffic to the application server; the RAN team gets the ticket.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {role: transport}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

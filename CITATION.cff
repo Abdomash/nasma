@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use NASMA, please cite it as below."
+type: software
+title: "NASMA: Network Assurance Sandbox for Multi-Agents"
+version: 0.1.0
+license: MIT
+date-released: "2026-12-10"
+repository-code: "https://github.com/Abdomash/nasma"
+authors:
+  - given-names: Abdulrahman
+    family-names: Alshahrani
+    orcid: "https://orcid.org/0009-0004-9284-5664"
+    affiliation: "King Abdullah University of Science and Technology (KAUST)"
+  - given-names: Chun Pong
+    family-names: Lau
+    orcid: "https://orcid.org/0000-0003-1501-1231"
+    affiliation: "King Abdullah University of Science and Technology (KAUST)"
+  - given-names: Basem
+    family-names: Shihada
+    orcid: "https://orcid.org/0000-0003-4434-4334"
+    affiliation: "King Abdullah University of Science and Technology (KAUST)"
+keywords:
+  - network operations
+  - multi-agent systems
+  - LLM agents
+  - software-defined networking
+  - benchmark

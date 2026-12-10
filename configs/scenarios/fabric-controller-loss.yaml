@@ -1,0 +1,7 @@
+description: Ticket to hosting; core switch f2 lost its controller and its flows, so it drops everything.
+control: onos
+topology: small-tree
+triggers: [{kind: ticket, to: hosting}]
+faults:
+  - kind: controller_loss
+    target: {node: f2}

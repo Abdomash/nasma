@@ -1,0 +1,15 @@
+# For a real testbed: the imported topology (or its twin). The fault is in the core pod; the
+# ticket goes to the customer's own provider, so the repair needs another organization.
+description: >-
+  The cloud site's data-center switch, in the core's domain, drops traffic to the service; the
+  customer's own provider gets the ticket.
+topology: [netfaultbed-mobile_v1.local, netfaultbed-twin-mobile_v1]   # the imported topology and its twin
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {node: s72}             # the switch in front of the service's server switch (s73)
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

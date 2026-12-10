@@ -1,0 +1,14 @@
+# For a real testbed (backend netfaultbed), measured with the testbed's own path probes.
+# Runs on any imported topology with a transport switch.
+description: A transport switch drops traffic to the service; the customer's own provider gets the ticket.
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {role: transport, first: true}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]
+workloads:
+  - {kind: netfaultbed_paths, max_loss_pct: 5}

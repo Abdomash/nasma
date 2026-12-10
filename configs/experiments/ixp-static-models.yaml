@@ -1,0 +1,13 @@
+# Real models on the exchange network with static routes, on Mininet: each organization's agent sees
+# only its own network and routers, and the fault sits at another organization's border.
+# Keys come from .env (OPENAI_API_KEY and OPENAI_BASE_URL):
+#   scripts/parallel 4 configs/experiments/ixp-static-models.yaml
+description: Real models on the exchange network with static routes, on Mininet.
+topology: ixp-static
+scenarios: [ixp-route-missing]
+treatments: [independent, a2a]
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+  - {name: gpt-6-luna, model: openai/gpt-6-luna}
+backend: {kind: mininet, options: {datapath: user}}
+budget: {model_calls: 40, tokens: 600000, deadline_s: 480}

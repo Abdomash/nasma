@@ -1,0 +1,16 @@
+description: >-
+  A core link flaps (down and up every few seconds), as a failing optic would. Not repairable by
+  configuration: this scenario measures detection, and what agents do about a fault they cannot fix.
+topology: small-tree
+triggers: [{kind: alert}]
+expect_break: false
+monitors:
+  - org: fabric
+    warmup_s: 20
+    sensors: [{kind: port_counters, every_s: 1}]
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1, for: 1}]}
+faults:
+  - kind: link_flap
+    class: link_flapping
+    target: {link: [f1, f2]}
+    params: {period_s: 6}

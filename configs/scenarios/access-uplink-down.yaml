@@ -1,0 +1,7 @@
+description: Ticket to hosting; the ISP edge switch's uplink port is administratively down.
+topology: small-tree
+triggers: [{kind: ticket, to: hosting}]
+faults:
+  - kind: port_down
+    class: uplink_down
+    target: {link: [a1, f1]}

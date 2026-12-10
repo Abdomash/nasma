@@ -1,0 +1,50 @@
+#!/bin/sh
+# Run one experiment with several workers, each in its own dev container (so its own Mininet and
+# Open vSwitch), all writing to the same run directory:
+#   scripts/parallel 2 configs/experiments/oracle-mininet.yaml
+#   scripts/parallel --onos 2 configs/experiments/oracle-mininet-onos.yaml
+#   scripts/parallel --onos-running 2 configs/experiments/oracle-mininet-onos.yaml
+# With --onos, it first starts one ONOS per worker (scripts/onos start N), and worker i joins the
+# network where nasma-onos is its own controller. --onos-running joins the same networks but keeps the
+# controllers already running (a resume, or the next experiment), and stops if one is missing.
+# Further arguments go to every worker's `nasma run` (e.g. -s <scenario>, --output <dir>).
+#
+# Workers lock the episode they run and skip those others hold, then wait for those and finish any a
+# dead worker left. Ctrl-C stops every worker, each tearing its network down; the same command resumes.
+set -eu
+usage() { echo "usage: $0 [--onos | --onos-running] N <experiment.yaml> [nasma run options]" >&2; exit 2; }
+onos=
+case "${1:-}" in
+  --onos) onos=start; shift ;;
+  --onos-running) onos=running; shift ;;
+esac
+[ $# -ge 2 ] || usage
+workers=$1; file=$2; shift 2
+case "$workers" in ''|*[!0-9]*|0) usage ;; esac
+here="$(cd "$(dirname "$0")" && pwd)"
+[ "$onos" != start ] || "$here/onos" start "$workers"
+if [ "$onos" = running ]; then
+  for i in $(seq 1 "$workers"); do
+    name=$("$here/onos" network "$i" | sed 's/^nasma/nasma-onos/')
+    [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" = true ] ||
+      { echo "$name is not running: scripts/onos restart $i (or scripts/onos start $workers)" >&2; exit 1; }
+  done
+fi
+
+pids=
+for i in $(seq 1 "$workers"); do
+  network=$([ -z "$onos" ] || "$here/onos" network "$i")
+  NASMA_NETWORK=$network "$here/dev" python -m nasma run "$file" --worker "w$i" "$@" &
+  pids="$pids $!"
+done
+# Commands started in the background ignore Ctrl-C, so pass it on; each worker then tears down.
+trap 'kill -TERM $pids 2>/dev/null; wait; exit 130' INT TERM
+
+failed=
+i=0
+for pid in $pids; do
+  i=$((i + 1))
+  wait "$pid" || failed="$failed w$i"
+done
+[ -z "$failed" ] || { echo "workers failed:$failed" >&2; exit 1; }
+echo "all $workers workers finished"

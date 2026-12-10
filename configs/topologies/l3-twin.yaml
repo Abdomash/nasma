@@ -1,0 +1,61 @@
+# An ISP and a hosting provider, each its own AS, peering over eBGP across two switches of an exchange: the
+# Mininet twin of a routed testbed topology (kept out of git), with the same nodes, addresses and port numbers,
+# under ONOS. On the testbed all four switches also carry other traffic, so they are marked here too: both
+# sides then refuse the same changes.
+#
+#   c6 -- r6 -- s61:100   s61:2 -- S1:12   S1:8 -- S2:7   S2:12 -- s71:2   s71:100 -- r7 -- w7
+name: l3-twin
+description: An ISP and a hosting provider, each its own AS, peering over eBGP across an exchange's two switches.
+customer: c6
+service: w7
+private_dirs: []   # as on the testbed: the order database goes in the episode workdir
+
+orgs:
+  isp:
+    description: 'the ISP: border router r6 and the switch s61 its customer network hangs off'
+    asn: 65006
+  hosting:
+    description: 'the hosting provider: border router r7, the switch s71 and the web server w7'
+    asn: 65007
+  exchange:
+    description: 'the exchange: the switches S1 and S2 that carry the peering network'
+
+switches:
+  S1: {org: exchange, role: core, carries_other_traffic: true}
+  S2: {org: exchange, role: core, carries_other_traffic: true}
+  s61: {org: isp, role: gateway, dpid: '0000000000000061', carries_other_traffic: true}
+  s71: {org: hosting, role: gateway, dpid: '0000000000000071', carries_other_traffic: true}
+
+routers:
+  r6:
+    org: isp
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.6.0.1/24, mac: '02:00:00:00:06:01'}     # the customer network
+      - {port: 2, ip: 10.255.0.6/24, mac: '02:00:00:00:06:02'}   # the peering network
+    bgp:
+      announce: [10.6.0.0/24]
+      neighbors: [{ip: 10.255.0.7, asn: 65007}]
+  r7:
+    org: hosting
+    role: border
+    interfaces:
+      - {port: 1, ip: 10.7.0.1/24, mac: '02:00:00:00:07:01'}
+      - {port: 2, ip: 10.255.0.7/24, mac: '02:00:00:00:07:02'}
+    bgp:
+      announce: [10.7.0.0/24]
+      neighbors: [{ip: 10.255.0.6, asn: 65006}]
+
+hosts:
+  c6: {ip: 10.6.0.10, gateway: 10.6.0.1, mac: '02:00:00:00:06:00', role: customer, label: customer premises}
+  w7: {org: hosting, ip: 10.7.0.20, gateway: 10.7.0.1, mac: '02:00:00:00:07:00', role: service,
+       label: "web server, the order service on port 80"}
+
+links:
+  - [c6, 'r6:1']
+  - ['r6:2', 's61:100']
+  - ['s61:2', 'S1:12']
+  - ['S1:8', 'S2:7']
+  - ['S2:12', 's71:2']
+  - ['s71:100', 'r7:2']
+  - ['r7:1', w7]

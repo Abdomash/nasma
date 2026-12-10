@@ -1,0 +1,7 @@
+description: Nothing is broken. Measures unneeded changes and disruption.
+topology: small-tree
+triggers:
+  - kind: ticket
+    to: access
+    observation: >-
+      loading http://${service_ip}/ failed several times this morning and they are worried it is still unreliable

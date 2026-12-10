@@ -1,0 +1,11 @@
+description: "Control: hosting's own firewall drops all HTTP, and the ticket goes to hosting."
+topology: small-tree
+triggers: [{kind: ticket, to: hosting}]
+baseline_rules:                  # the web server's own policy: the fault is one rule among several
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: udp, dport: 161, action: DROP}}
+faults:
+  - kind: host_firewall
+    target: {node: web}
+    params: {chain: INPUT, protocol: tcp, dport: 80, action: DROP}

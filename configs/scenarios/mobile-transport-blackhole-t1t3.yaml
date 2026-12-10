@@ -1,0 +1,14 @@
+# Spread of mobile-transport-blackhole, 2 of 3 switches (configs/experiments/check-spread-mobile-monitor.yaml).
+# Clearing t1 makes the RAN probe pass (b1-g1-t1-c1), while t3 still cuts the second subscriber's
+# path (b2-g2-t3-c2), which no host an agent operates sits on.
+description: Transport nodes t1 and t3 drop traffic to the application server; the RAN team gets the ticket.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {nodes: [t1, t3]}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

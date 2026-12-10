@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Run experiment files one after another on the ONOS controllers already running, into one output:
+#   scripts/study-queue 8 runs/study-v1 configs/experiments/a.yaml configs/experiments/b.yaml
+#   scripts/study-queue --dry-run 8 runs/study-v1 configs/experiments/*.yaml   # print the commands only
+# Start the controllers first (scripts/onos start 8). Before each file it checks the OpenRouter key
+# (scripts/openrouter-key) and stops when too little credit remains. Each file then runs with
+# scripts/parallel --onos-running N <file> --output <dir>, its console appended to
+# <dir>/console-<file name>.log (tee -i, so Ctrl-C still logs the teardown). It stops at the first
+# file that fails. Rerunning the same command resumes: finished episodes are skipped.
+# Run it in tmux from a tagged worktree. The output must be under runs/, which the dev container
+# mounts. Further nasma run options cannot be passed: give each experiment its own file.
+set -euo pipefail
+usage() { echo "usage: $0 [--dry-run] N runs/<dir> <experiment.yaml>..." >&2; exit 2; }
+dry=
+if [ "${1:-}" = --dry-run ]; then dry=1; shift; fi
+[ $# -ge 3 ] || usage
+workers=$1 output=${2%/}; shift 2
+case "$workers" in ''|*[!0-9]*|0) usage ;; esac
+case "$output" in runs/?*) ;; *) echo "$0: the output must be under runs/ (the dev container loses other paths)" >&2; exit 2 ;; esac
+repo=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo"
+for file in "$@"; do [ -f "$file" ] || { echo "$0: no such file: $file" >&2; exit 2; }; done
+
+for file in "$@"; do
+  name=$(basename "$file" .yaml)
+  log="$output/console-$name.log"
+  if [ -n "$dry" ]; then
+    echo "scripts/openrouter-key && scripts/parallel --onos-running $workers $file --output $output 2>&1 | tee -ai $log"
+    continue
+  fi
+  mkdir -p "$output"
+  echo "== $(date -Is) $file" | tee -ai "$log"
+  scripts/openrouter-key 2>&1 | tee -ai "$log" || { echo "stopped before $file: key check failed" >&2; exit 1; }
+  scripts/parallel --onos-running "$workers" "$file" --output "$output" 2>&1 | tee -ai "$log" ||
+    { echo "stopped at $file: rerun the same command to resume" >&2; exit 1; }
+done
+[ -n "$dry" ] || echo "queue finished: $# files in $output"

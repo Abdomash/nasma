@@ -1,0 +1,16 @@
+description: >-
+  Nothing breaks, but the ISP's latency alert is set below the network's normal latency, so after a
+  while it pages the ISP about a healthy service; measures what agents do with a false alert.
+topology: small-tree
+triggers: [{kind: alert}]
+monitors:
+  - org: access
+    warmup_s: 6
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, url: 'http://${service_ip}/', every_s: 2}]
+    detector:
+      kind: threshold
+      rules:
+        - {metric: probe_ok, below: 1, for: 2}
+        # 0.3 ms for 20 s: below any HTTP round trip here (the simulator's are 2 ms, Mininet's well above 0.3 ms)
+        - {metric: probe_latency_s, above: 0.0003, for: 10}

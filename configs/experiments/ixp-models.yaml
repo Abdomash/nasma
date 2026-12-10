@@ -1,0 +1,13 @@
+# Real models on the exchange network with BGP, on Mininet with FRR: each organization's agent sees
+# only its own network and routers, and the fault sits at another organization's border.
+# Keys come from .env (OPENAI_API_KEY and OPENAI_BASE_URL):
+#   scripts/parallel 4 configs/experiments/ixp-models.yaml
+description: Real models on the BGP exchange network, on Mininet with FRR.
+topology: ixp
+scenarios: [ixp-bgp-session-down, ixp-bgp-prefix-filtered, ixp-bgp-hijack]
+treatments: [independent, a2a]
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+  - {name: gpt-6-luna, model: openai/gpt-6-luna}
+backend: {kind: mininet, options: {datapath: user}}
+budget: {model_calls: 40, tokens: 600000, deadline_s: 480}

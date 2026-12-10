@@ -1,0 +1,12 @@
+# chain-5 with 8 switches per organization instead of 2, for the scale series on devices
+# (configs/experiments/scale-devices-*). Same organizations, monitoring hosts and service as chain-5,
+# so chain-noc watches it unchanged.
+name: chain-5-spo8
+generator: chain
+params: {orgs: [isp, metro, backbone, cdn, cloud], switches_per_org: 8}
+orgs:
+  isp: {description: the customer's ISP}
+  metro: {description: the metro network operator}
+  backbone: {description: the backbone carrier}
+  cdn: {description: the content delivery network}
+  cloud: {description: the cloud provider hosting the service}

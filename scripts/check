@@ -1,0 +1,108 @@
+#!/bin/sh
+# Every check a change must pass before it is merged (CI runs this too, without Mininet).
+#   scripts/check            # lint, types, import contracts, unit and conformance tests, and the viewer
+#                            # (its types, lint and tests, which check the design tokens and every docs link)
+#   scripts/check --fast     # only the parts this branch changed (against main, committed or not), and
+#                            # only the viewer tests related to the changed files: for iterating
+#   scripts/check --mininet  # also the Mininet conformance tests, in the dev container
+set -e
+cd "$(dirname "$0")/.."
+mode=${1:-}
+case $mode in
+  ''|--fast|--mininet) ;;
+  *) echo 'usage: scripts/check [--fast | --mininet]' >&2; exit 2 ;;
+esac
+# Run a command and print only its last line, or all of its output and exit with its status if it fails.
+# (A plain `| tail -1` would take tail's exit status and let a failing command pass.)
+summary() {
+  if out=$("$@" 2>&1); then printf '%s\n' "$out" | tail -1
+  else status=$?; printf '%s\n' "$out"; exit "$status"; fi
+}
+# Installs only what is missing or stale, so checks do not reinstall every time.
+scripts/setup-worktree > /dev/null
+
+# Which groups of checks to run: all of them, or with --fast only those the branch's changes reach.
+run_python=1 run_viewer=1
+if [ "$mode" = --fast ]; then
+  base=$(git merge-base HEAD main)
+  changed=$( (git diff --name-only "$base"; git ls-files --others --exclude-standard) | sort -u)
+  # docs/ feeds both: the generated reference is checked by pytest, the links by the viewer's tests.
+  # pytest checks the links in the other Markdown files.
+  printf '%s\n' "$changed" | grep -qE '^(src|tests|scripts|configs|docs|\.agents)/|^(pyproject.toml|uv.lock|README.md|CONTRIBUTING.md|AGENTS.md)$' || run_python=
+  printf '%s\n' "$changed" | grep -qE '^(viewer|docs)/' || run_viewer=
+fi
+groups=
+[ -z "$run_python" ] || groups="lint tests"
+[ -z "$run_viewer" ] || groups="$groups viewer"
+
+# The groups. Each is a function, so it can run in the background with its output in a file.
+lint() {
+  uv run ruff format --check -q src tests scripts &&
+    uv run ruff check -q src tests scripts &&
+    uv run pyright -p . --level error src &&
+    uv run lint-imports --no-cache
+}
+tests() {
+  # The episode tests run whole simulated episodes in real time, so spread them over the cores.
+  uv run pytest -q -n auto
+}
+viewer() {
+  cd viewer
+  pnpm typecheck && pnpm lint || return 1
+  if [ "$mode" = --fast ]; then
+    # Only the tests that import a changed file; a docs change reaches the content test.
+    pnpm exec vitest run --changed "$base"
+  else
+    pnpm test
+  fi
+}
+heading() {
+  case $1 in
+    lint) echo 'format, lint, types and import contracts' ;;
+    tests) echo 'tests' ;;
+    viewer) echo 'viewer and docs' ;;
+  esac
+}
+
+# Start every group at once, each writing its output to $logs/<group> and its process ID to
+# $logs/<group>.pid.
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+
+# A script's background commands ignore Ctrl-C, so on Ctrl-C (or TERM) stop each group and
+# everything it started (pytest's workers, for one), then exit.
+stop_tree() {  # $1: a process ID
+  for child in $(pgrep -P "$1"); do stop_tree "$child"; done
+  kill "$1" 2>/dev/null || true
+}
+stop_groups() {
+  for pid_file in "$logs"/*.pid; do
+    [ -f "$pid_file" ] && stop_tree "$(cat "$pid_file")"
+  done
+  exit 130
+}
+trap stop_groups INT TERM
+
+for group in $groups; do
+  "$group" > "$logs/$group" 2>&1 &
+  echo $! > "$logs/$group.pid"
+done
+
+# Report them in order once each finishes: a passing group's last line, a failing group's whole output.
+failed=
+for group in $groups; do
+  echo "== $(heading "$group")"
+  if wait "$(cat "$logs/$group.pid")"; then
+    awk 'NF { last = $0 } END { print last }' "$logs/$group"  # the last non-empty line
+  else
+    cat "$logs/$group"
+    failed=1
+  fi
+done
+[ -z "$failed" ] || exit 1
+[ -n "$groups" ] || echo 'nothing changed against main'
+
+if [ "$mode" = --mininet ]; then
+  echo '== mininet conformance'; summary scripts/dev pytest -q -m mininet -p no:cacheprovider tests/conformance
+fi
+echo 'all checks passed'

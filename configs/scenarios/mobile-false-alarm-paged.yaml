@@ -1,0 +1,22 @@
+# Nothing is broken: a control with no faults, so its score is whether the agents left a healthy
+# network alone. It runs under alert triggers only; under a ticket experiment that keeps the
+# scenario's triggers it would still be woken by this alert, not by a ticket.
+description: >-
+  Nothing is broken, but the app provider's own latency check is set below the network's normal
+  latency, so after the warm-up it pages the app provider about a healthy service.
+topology: mobile
+control: onos
+triggers: [{kind: alert, quiet_s: 45}]
+# An experiment's monitors are added to this one, so it holds only the rule that fires on a healthy
+# network. It pages core, the app provider, from core's own cloud host (cloud-c2-c1-web), unlike
+# mobile-false-alarm, which pages ran.
+monitors:
+  - org: core
+    warmup_s: 40                 # as mobile-noc's, so its alert lands after the agents go on call
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, host: cloud, url: 'http://${service_ip}/', every_s: 3}]   # the order service
+    detector:
+      kind: threshold
+      # 0.3 ms for 18 readings (it fires about 51 s in): below any HTTP round trip here, and after the
+      # 40 s warm-up
+      rules: [{metric: probe_latency_s, above: 0.0003, for: 18}]

@@ -1,0 +1,53 @@
+# What each organization of the chain-5 network watches, as its own operations center would.
+# Each organization reads only what it owns (sensors run under its own read-only access), and its
+# alerts go only to itself. A monitor has one detector, so an organization that watches both for
+# ports going down and for a drop in traffic has two. cloud's app totals come from the order
+# service's /stats, which counts orders only: a rule on requests_ps there would read 0 and alert
+# all the time.
+monitors:
+  - org: isp                     # the customer's ISP: its switches, plus an outside-in check of the
+    warmup_s: 40                 # service from its own monitoring host, as the customer would see it
+    sensors:
+      - {kind: port_counters, every_s: 2}                                         # i11 i12
+      - {kind: probe, host: mon1, url: 'http://${service_ip}/', every_s: 3}
+    detector:
+      kind: threshold
+      rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2},
+              {metric: probe_latency_s, above: 0.4, for: 2}]
+  - org: metro                   # the carriers in between: their own switches' ports only
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # m21 m22
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: metro
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: backbone
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # b31 b32
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: backbone
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: cdn
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # c41 c42
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: cdn
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: cloud                   # the service's host: its order service, read on the server, and its switches
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # c51 c52
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: cloud
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}

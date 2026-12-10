@@ -1,0 +1,14 @@
+# The oracle slice of l3-twin.yaml, for the parity check against the testbed's oracle. The same scenarios, seed
+# and budget, so its episodes pair with the testbed's by workload seed.
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma admit configs/experiments/l3-twin-oracle.yaml
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/l3-twin-oracle.yaml
+description: The oracle on the L3 transfer pair, on Mininet under ONOS.
+topology: l3-twin
+scenarios: [l3-session-down, l3-prefix-filtered, l3-bgp-blocked, l3-bgp-hijack, l3-service-firewall]
+treatments: [native, a2a]
+models: [{name: oracle, provider: oracle}]
+repeats: 1
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 30}

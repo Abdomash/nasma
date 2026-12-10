@@ -1,0 +1,15 @@
+# The oracle on the mobile topology (a transport ring), on Mininet under ONOS.
+#   scripts/onos start
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/oracle-mininet-mobile.yaml
+description: Pipeline check on the mobile topology, no model.
+topology: mobile
+# The mobile scenarios only: the testbed's own scenarios measure with probes only its hardware has.
+scenarios: [mobile-cell-outage, mobile-core-firewall, mobile-edge-blackhole, mobile-false-alarm,
+            mobile-gateway-uplink-down, mobile-transport-blackhole, mobile-transport-controller-loss]
+treatments: [native, independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend:
+  kind: mininet
+  control: {kind: onos, address: nasma-onos}
+  options: {datapath: user}
+budget: {deadline_s: 120}

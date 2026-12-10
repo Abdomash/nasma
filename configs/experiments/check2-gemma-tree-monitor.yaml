@@ -1,0 +1,18 @@
+# Gemma budget check: does Gemma recover more with twice the calls and tokens
+# and 900 s? The same cells as study-tree-monitor.yaml for Gemma alone, native and A2A, with the
+# same seed and workloads, so they pair with the study's 40-call rows. Its rows stay out of the main pools.
+#   scripts/parallel 8 configs/experiments/check2-gemma-tree-monitor.yaml --output runs/study-v1
+description: Gemma budget check, small-tree, monitors, 80 calls per agent.
+topology: small-tree
+scenarios: [uplink-and-acl]
+treatments: [native, a2a]
+models:
+  # provider-default sampling, one upstream, no fallbacks (docs/concepts/agents.md)
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: small-tree-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 80, tokens: 1200000, deadline_s: 900, tail_s: 25}

@@ -1,0 +1,19 @@
+# The traffic and monitors of mobile-tickets.yaml and mobile-monitoring.yaml, run by the scripted
+# oracle: checks that every scenario breaks what it should, that on a healthy network only the false
+# alarm's own monitor alerts, and that repairs recover.
+#   scripts/onos start
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/oracle-mininet-social.yaml
+description: Oracle run of the mobile social-media experiments (no model, no cost).
+topology: mobile
+scenarios: [mobile-transport-blackhole, mobile-edge-blackhole, mobile-transport-controller-loss,
+            mobile-cell-outage, mobile-false-alarm]
+treatments: [native]
+workloads:
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+monitors: mobile-noc
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {deadline_s: 120, tail_s: 25}

@@ -1,0 +1,25 @@
+# A gray failure: the service is slow, not down. Its target is the shop's own pass bound (timeout_s),
+# so an order that misses it fails, and recovered means the target is met again. The ticket states
+# the target, because the agents' own HTTP probes wait 5 s and would see a slow service as healthy.
+# The experiment must not set workloads: they would replace the tuned ones here.
+description: The transport ring delays requests from cell site A toward the core by 300 ms; orders miss their 0.5 s timeout.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      orders on http://${service_ip}/ now take more than half a second, past the app's 0.5 s timeout,
+      so most of them fail; pages still load, slowly
+faults:
+  - kind: link_impairment        # transport
+    class: high_latency
+    # t1's egress toward c1: client-b1-g1-t1-c1-web is the shortest path, and every request pays
+    # the delay twice (the SYN and the request), about 0.6 s
+    target: {link: [t1, c1]}
+    params: {delay_ms: 300}
+workloads:                       # mobile-noc's monitors need the social workloads
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web, timeout_s: 0.5}

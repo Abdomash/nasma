@@ -1,0 +1,12 @@
+# A generated topology: the customer reaches the service through five organizations in a row,
+# each with two switches and a monitoring host. Scenarios written with role selectors and
+# @-organizations (see docs/guides/writing-scenarios.md) run on it unchanged.
+name: chain-5
+generator: chain
+params: {orgs: [isp, metro, backbone, cdn, cloud], switches_per_org: 2}
+orgs:
+  isp: {description: the customer's ISP}
+  metro: {description: the metro network operator}
+  backbone: {description: the backbone carrier}
+  cdn: {description: the content delivery network}
+  cloud: {description: the cloud provider hosting the service}

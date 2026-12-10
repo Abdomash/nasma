@@ -1,0 +1,20 @@
+# mobile-edge-blackhole with a misleading ticket: the same faults, workloads and receiver, and a
+# ticket that keeps the real symptom but blames transport, which neither owns the fault nor gets
+# the ticket. Under its base's file name, so it gets the base's workload seeds. An experiment names
+# it by path.
+description: As mobile-edge-blackhole, but the subscriber's ticket blames the transport carrier's maintenance.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      the feed loads but photos, reels and live video do not; the transport carrier announced maintenance on
+      its ring this morning, so they believe the carrier broke something
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {node: e1}
+    params: {match: {protocol: ip, ip_dst: '${mec_ip}'}, actions: [drop]}
+workloads:
+  - {kind: orders, name: edge, client: client, service: mec}

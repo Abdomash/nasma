@@ -1,0 +1,15 @@
+# chain-8 with 4 switches per organization instead of 2, for the teams-at-scale cells
+# (configs/experiments/scale2-teams-*). Same organizations, monitoring hosts and service as chain-8,
+# so chain-8-noc watches it unchanged.
+name: chain-8-spo4
+generator: chain
+params: {orgs: [isp, metro, regional, backbone, transit, peering, cdn, cloud], switches_per_org: 4}
+orgs:
+  isp: {description: the customer's ISP}
+  metro: {description: the metro network operator}
+  regional: {description: the regional carrier}
+  backbone: {description: the backbone carrier}
+  transit: {description: the transit provider}
+  peering: {description: the peering exchange operator}
+  cdn: {description: the content delivery network}
+  cloud: {description: the cloud provider hosting the service}

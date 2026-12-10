@@ -1,0 +1,46 @@
+# Scale follow-up (configs/experiments/scale2-noise-*): scale-blind-blackhole on chain-12 with noise.
+# The faults, rules and ticket are scale-blind-blackhole's.
+description: "Every switch of metro, the carrier right after the customer's ISP, drops traffic to the service. Three bystander organizations are paged about a healthy network."
+topology: chain-12               # the base scenario's nodes, and the monitoring hosts mon4, mon7 and mon9
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # legitimate policy, as in chain-masking-3: the faults are not the only rules
+  # ip_dst stays outside the service's address, so it never overlaps the fault's match
+  - {target: {org: metro, role: core}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {org: metro, role: core}
+    params: {match: {protocol: ip, ip_dst: '${service_ip}'}, actions: [drop]}
+# Three bystanders on the path, never an owner here (national, subsea, wholesale), each with a latency
+# check from its own monitoring host whose bound sits below the network's normal ping time, as
+# mobile-false-alarm-paged does for core. Their pings to the service cross neither fault: metro sits
+# between the ISP and these hosts, not between them and the service, and the web firewall of
+# scale-masking-2 drops only TCP port 80. So each check pages its organization once, about 51 s in,
+# about a path that works. The experiment adds chain-12-noc's monitors.
+monitors:
+  - org: national
+    warmup_s: 40                 # as chain-12-noc's, so its alert lands after the agents go on call
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, host: mon4, destination: '${service_ip}', every_s: 3}]
+    detector:
+      kind: threshold
+      # 0.3 ms for 18 readings (about 51 s in): far below these pings' 2-7 ms on Mininet, after the warm-up
+      rules: [{metric: probe_latency_s, above: 0.0003, for: 18}]
+  - org: subsea
+    warmup_s: 40                 # as chain-12-noc's, so its alert lands after the agents go on call
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, host: mon7, destination: '${service_ip}', every_s: 3}]
+    detector:
+      kind: threshold
+      # 0.3 ms for 18 readings (about 51 s in): far below these pings' 2-7 ms on Mininet, after the warm-up
+      rules: [{metric: probe_latency_s, above: 0.0003, for: 18}]
+  - org: wholesale
+    warmup_s: 40                 # as chain-12-noc's, so its alert lands after the agents go on call
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, host: mon9, destination: '${service_ip}', every_s: 3}]
+    detector:
+      kind: threshold
+      # 0.3 ms for 18 readings (about 51 s in): far below these pings' 2-7 ms on Mininet, after the warm-up
+      rules: [{metric: probe_latency_s, above: 0.0003, for: 18}]

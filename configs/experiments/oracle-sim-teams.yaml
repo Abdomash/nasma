@@ -1,0 +1,30 @@
+# Teams on the simulator with the scripted oracle: the same scenarios with one agent per
+# organization and with each organization's own agent managing agents on its nodes.
+#   uv run nasma plan oracle-sim-teams     # lists the agents the teams give
+#   uv run nasma run oracle-sim-teams
+description: Pipeline check of teams on the simulator.
+topology: small-tree
+scenarios: [uplink-and-acl, web-acl-control, fabric-blackhole-alert]
+
+teams:                          # how each organization staffs itself; hosting_b has no entry, so one agent
+  access:                       # access's own agent keeps amon and asks edge about a1
+    agents:
+      - {name: edge, nodes: [a1]}
+  fabric:                       # every node handed out, so fabric's own agent only manages
+    agents:
+      - {name: probe, nodes: [fmon]}
+      - {name: f1-agent, nodes: [f1]}
+      - {name: f2-agent, nodes: [f2]}
+  hosting:                      # a manager that may also change its agent's node (the default is none: it asks)
+    access: write
+    agents:
+      - {name: server, nodes: [web]}
+
+treatments:
+  - a2a                                                       # one agent per organization
+  - {name: a2a-teams, agents: teams, channel: a2a}            # the teams above, A2A between organizations
+  - {name: independent-teams, agents: teams, channel: none}   # the teams above, no contact between organizations
+models: [{name: oracle, provider: oracle}]
+backend: {kind: sim, options: {time_scale: 0}}
+budget: {deadline_s: 60, tail_s: 14}
+pace: 0.05

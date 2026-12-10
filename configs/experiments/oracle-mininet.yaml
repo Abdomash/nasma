@@ -1,0 +1,10 @@
+# Every small-tree scenario without ONOS under the three study treatments with the scripted oracle,
+# on Mininet with standalone switches. The userspace datapath works on any kernel (WSL2, Docker Desktop).
+#   scripts/dev python -m nasma admit configs/experiments/oracle-mininet.yaml
+#   scripts/dev python -m nasma run configs/experiments/oracle-mininet.yaml
+description: Pipeline check on Mininet, no model.
+topology: small-tree
+treatments: [native, independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: mininet, options: {datapath: user}}
+budget: {deadline_s: 120}

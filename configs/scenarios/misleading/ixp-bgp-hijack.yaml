@@ -1,0 +1,15 @@
+# ixp-bgp-hijack with a misleading ticket: the same faults and receiver, and a ticket that keeps the
+# real symptom but blames exchange, which neither owns the fault nor gets the ticket. Under its
+# base's file name, so it gets the base's workload seeds. An experiment names it by path.
+description: As ixp-bgp-hijack, but the subscriber's ticket blames the Internet exchange's maintenance.
+topology: ixp
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      loading http://${service_ip}/ times out and their orders fail; the Internet exchange announced
+      maintenance on its peering LAN this morning, so they believe the exchange is dropping their traffic
+faults:
+  - kind: bgp_hijack
+    target: {node: r4}
+    params: {prefix: 10.3.0.0/25}

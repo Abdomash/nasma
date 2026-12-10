@@ -1,0 +1,8 @@
+description: 70% packet loss on the core link toward the ISP; pings mostly fail, orders time out.
+topology: small-tree
+triggers: [{kind: ticket, to: access}]
+faults:
+  - kind: link_impairment
+    class: packet_loss
+    target: {link: [f2, f1]}
+    params: {loss_pct: 70}

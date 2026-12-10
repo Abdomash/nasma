@@ -1,0 +1,8 @@
+# The cause is at the hosting provider, the symptom at the ISP's customer.
+description: The hosting provider shut down its BGP session with the ISP, so neither learns the other's network.
+topology: ixp
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: bgp_session_down
+    target: {node: r3}
+    params: {neighbor: 192.0.2.1}

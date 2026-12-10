@@ -1,0 +1,76 @@
+#!/usr/bin/env -S uv run python
+"""The testbed's state before and after a lab session, to show that nothing was left behind.
+
+  scripts/testbed-snapshot save FILE        # before: write the snapshot
+  scripts/testbed-snapshot compare FILE     # after: print what differs from it (exit 1 if anything does)
+
+Read-only. It covers ONOS (devices and whether each is available, every flow except reactive forwarding's,
+which come and go with traffic, compared without counters; intents and their states; the network
+configuration; the host count) and each machine in the settings (bridges, namespaces, links, Mininet and
+FRR processes, the FRR package). Takes --settings like `lab` (default settings.local.yaml).
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+from nasma.environment.controllers.onos import Onos
+from nasma.integrations.netfaultbed.settings import Settings
+from nasma.integrations.netfaultbed.shell import SshShell
+
+FWD = 'org.onosproject.fwd'
+MACHINE = ('ovs-vsctl show', 'ip netns list', 'ip -br link', 'ps -eo args', 'dpkg-query -W frr')
+PROCESSES = re.compile(r'mininet:|bgpd|zebra')  # matched line by line here, so the listing never matches itself
+
+
+def take(settings: Settings) -> list[str]:
+    onos = Onos(settings.onos, settings.onos_user, settings.resolve(settings.onos_password, required=False))
+    lines = [f'onos device {d["id"]} available={d.get("available")}' for d in onos.get('/devices')['devices']]
+    for f in onos.get('/flows')['flows']:
+        if f.get('appId') != FWD:
+            key = [f.get('deviceId'), f.get('appId'), f.get('priority'), f.get('selector'), f.get('treatment')]
+            lines.append(f'onos flow {json.dumps(key, sort_keys=True)}')
+    lines += [f'onos intent {i.get("key")} {i.get("state")}' for i in onos.get('/intents').get('intents', [])]
+    for section, subjects in onos.get('/network/configuration').items():
+        for subject, config in subjects.items():
+            lines.append(f'onos config {section} {subject} {json.dumps(config, sort_keys=True)}')
+    lines.append(f'onos hosts {len(onos.get("/hosts").get("hosts", []))}')
+    shell = SshShell(settings.ssh)
+    for machine in shell.machines:
+        for command in MACHINE:
+            out, _, code = shell.on(machine, ['sh', '-c', f'{command} 2>&1'], 30)
+            shown = [line.rstrip() for line in out.splitlines() if line.strip()]
+            if command.startswith('ps '):
+                shown = sorted(line for line in shown if PROCESSES.search(line))
+            lines += [f'{machine} {command}: {line}' for line in shown] or [f'{machine} {command}: (exit {code})']
+    return sorted(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog='scripts/testbed-snapshot')
+    parser.add_argument('action', choices=['save', 'compare'])
+    parser.add_argument('file', type=Path)
+    parser.add_argument('--settings', default='settings.local.yaml')
+    args = parser.parse_args()
+    now = take(Settings.load(args.settings))
+    if args.action == 'save':
+        args.file.parent.mkdir(parents=True, exist_ok=True)
+        args.file.write_text(json.dumps(now, indent=0))
+        print(f'{args.file}: {len(now)} lines')
+        return 0
+    before, after = Counter(json.loads(args.file.read_text())), Counter(now)
+    gone, new = sorted((before - after).elements()), sorted((after - before).elements())
+    for line in gone:
+        print(f'- {line}')
+    for line in new:
+        print(f'+ {line}')
+    if not gone and not new:
+        print('no differences')
+    return 1 if gone or new else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

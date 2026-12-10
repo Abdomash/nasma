@@ -1,0 +1,8 @@
+# campus-10 with one uplink per switch: a tree, which standalone switches can run (no controller).
+# isp1, dc1 and each building's first distribution switch hang off core1, the second off core2,
+# and access switches alternate between the two distribution switches (b01a01 on b01d1, b01a02 on
+# b01d2, ...). Same names, addresses and organizations as campus-10, so its scenarios run here too.
+name: campus-10-tree
+description: A campus of 10 buildings with one uplink per switch, for standalone switches.
+generator: campus
+params: {buildings: 10, access_per_building: 22, distribution_per_building: 2, floors_per_building: 4, dual_homed: false}

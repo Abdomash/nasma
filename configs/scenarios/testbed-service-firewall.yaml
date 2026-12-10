@@ -1,0 +1,10 @@
+# For a real testbed: the imported topology (or its twin). The network is fine; the service
+# host's own packet filter drops the customer.
+description: The service host's firewall drops the customer; the customer's own provider gets the ticket.
+topology: [netfaultbed-mobile_v1.local, netfaultbed-twin-mobile_v1]   # the imported topology and its twin
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: host_firewall
+    target: {node: h7_3}   # the testbed's application server (the topology's service)
+    params: {chain: INPUT, source: '${customer_ip}', action: DROP}

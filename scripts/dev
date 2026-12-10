@@ -1,0 +1,41 @@
+#!/bin/sh
+# Run a command in the privileged dev container, with the repository at /work:
+#   scripts/dev python -m nasma doctor
+#   scripts/dev python -m nasma run configs/experiments/oracle-mininet.yaml
+#   scripts/dev pytest -m mininet
+# The image is rebuilt when pyproject.toml, uv.lock or docker/ change. Keys come from .env.
+# Set NASMA_NETWORK to join a Docker network (scripts/onos uses "nasma").
+set -e
+repo=$(cd "$(dirname "$0")/.." && pwd)
+stamp=$(cat "$repo/pyproject.toml" "$repo/uv.lock" "$repo"/docker/* | sha256sum | cut -c1-12)
+image="nasma-dev:$stamp"
+# Docker's --env-file keeps quotes and a ` # comment` as part of a value, while NASMA on the host strips
+# them, so a key that works on the host would be wrong here.
+if [ -f "$repo/.env" ] && grep -qE "^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=[\"']" "$repo/.env"; then
+  echo "scripts/dev: warning: .env has quoted values, which Docker passes on with the quotes. Remove the quotes." >&2
+fi
+if [ -f "$repo/.env" ] && grep -qE "^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=[^\"'#]*[[:space:]]#" "$repo/.env"; then
+  echo "scripts/dev: warning: .env has a comment after a value, which Docker keeps in the value. Move it to its own line." >&2
+fi
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+  docker build -q -t "$image" -t nasma-dev:latest -f "$repo/docker/Dockerfile" "$repo" >/dev/null
+fi
+tty=$( [ -t 0 ] && [ -t 1 ] && echo -it || echo -i )
+# The commit results record, resolved here: a worktree's git directory is not mounted in the container.
+# The same rule as nasma.runner.experiment.commit: -dirty when src, pyproject.toml or uv.lock differ.
+# It is fixed when the container starts, so a long-lived shell (no command) keeps the commit it started with.
+commit=$(git -C "$repo" rev-parse --short=12 HEAD 2>/dev/null || true)
+if [ -n "$commit" ] && [ -n "$(git -C "$repo" --no-optional-locks status --porcelain -- src pyproject.toml uv.lock)" ]; then
+  commit="$commit-dirty"
+fi
+# A worktree's runs/ links to the main checkout's (scripts/setup-worktree), outside the mount: mount the
+# link's target there too, or the link dangles in the container and every run fails on it.
+runs=
+if [ -L "$repo/runs" ] && [ -d "$repo/runs/" ]; then
+  runs=$(cd "$repo/runs/" && pwd -P)
+fi
+exec docker run --rm $tty --init -e TINI_KILL_PROCESS_GROUP=1 --privileged ${NASMA_NETWORK:+--network "$NASMA_NETWORK"} \
+  -v "$repo:/work" ${runs:+-v "$runs:/work/runs"} -w /work -e HOME=/tmp -e NASMA_DATAPATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+  ${commit:+-e NASMA_COMMIT="$commit"} \
+  --env-file "$( [ -f "$repo/.env" ] && echo "$repo/.env" || echo /dev/null )" \
+  "$image" "${@:-bash}"

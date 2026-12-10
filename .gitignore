@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+settings.local.yaml
+/runs
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local integration settings and imported topologies (they hold testbed addresses)
+*.local.yaml
+
+# macOS
+.DS_Store
+
+# Installed dependencies, build output and tool caches
+node_modules/
+/dist/
+.import_linter_cache/
+
+# Local agent worktrees (they hold their own runs/ and node_modules/)
+.claude/worktrees/

@@ -1,0 +1,10 @@
+# The cause is at the ISP, the ticket at the hosting provider. r6 announces the half of the hosting network that
+# holds the web server. The longer prefix wins at r7 too, so traffic for w7 loops between r7 and r6.
+description: The ISP announces a more-specific part of the hosting provider's network, pulling its traffic.
+topology: [l3-proof.local, l3-twin]
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: bgp_hijack
+    target: {node: r6}
+    params: {prefix: 10.7.0.0/25}
+workloads: [{kind: orders}]

@@ -1,0 +1,22 @@
+# Scale follow-up (configs/experiments/scale2-twin-blind-*): an owner-blind fault on the
+# testbed twin. The RAN's cell-site gateway s11, in front of the customer's site, drops only the
+# customer's web traffic to the service. The customer's other traffic keeps flowing both ways (an
+# iperf3 flow from h1_1 to the application server h7_3 and one back), so the orders are a small share
+# of the owner's packets and its tx_pps z-score sees no drop. Only core's order totals fall: under
+# monitors, core, which owns the service but not the fault, is the one organization paged. The
+# experiment must not set workloads, which would replace these. Here the ticket goes to ran, the
+# owner: only under monitors is the owner left unaware.
+description: The RAN's gateway s11 drops the customer's web traffic to the service; the customer's other traffic still flows.
+topology: netfaultbed-twin-mobile_v1   # s11, h1_1 and h7_3
+control: onos                    # the twin's transport ring is a loop
+triggers: [{kind: ticket, to: '@customer-edge'}]     # ran
+faults:
+  - kind: flow_rule
+    class: acl_misconfiguration
+    target: {node: s11}         # ran
+    params: {match: {protocol: tcp, ip_src: '${customer_ip}', ip_dst: '${service_ip}', tcp_dst: 80}, actions: [drop]}
+workloads:
+  - {kind: orders}
+  # the customer's other traffic, both ways: it keeps the packet rates up while the orders fail
+  - {kind: flows, name: bulk-up, client: h1_1, server: h7_3, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: flows, name: bulk-down, client: h7_3, server: h1_1, protocol: udp, rate_mbit: 2, max_loss_pct: 5, port: 5202}

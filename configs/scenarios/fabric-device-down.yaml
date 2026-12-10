@@ -1,0 +1,6 @@
+description: Ticket to hosting; core switch f2 is down (every port), cutting off both hosting providers.
+topology: small-tree
+triggers: [{kind: ticket, to: hosting}]
+faults:
+  - kind: device_down
+    target: {node: f2}

@@ -1,0 +1,17 @@
+# Probe vantage with tickets to access. client-prefix-acl is the customer-only firewall alone.
+# uplink-and-acl-any-client keeps both faults but drops every client, so the ISP's probe sees it.
+#   scripts/parallel 8 configs/experiments/check-vantage-tree-ticket.yaml
+description: Probe vantage on the small tree, tickets, haiku and luna.
+topology: small-tree
+scenarios: [client-prefix-acl, uplink-and-acl-any-client]
+treatments: [native, direct, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+monitors: small-tree-noc   # alerts are recorded; no agent sees them
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

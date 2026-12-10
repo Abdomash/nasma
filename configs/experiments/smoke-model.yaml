@@ -1,0 +1,11 @@
+# A first run with a real model: two scenarios, two treatments, a low budget.
+# The key comes from OPENAI_API_KEY and the endpoint from OPENAI_BASE_URL (.env).
+#   scripts/dev python -m nasma run configs/experiments/smoke-model.yaml
+description: Smoke test with a real model on Mininet.
+topology: small-tree
+scenarios: [client-prefix-acl, false-alarm]
+treatments: [native, a2a]
+models:
+  - {name: haiku-5.5, model: anthropic/claude-haiku-5.5}
+backend: {kind: mininet, options: {datapath: user}}
+budget: {model_calls: 30, tokens: 400000, deadline_s: 600}

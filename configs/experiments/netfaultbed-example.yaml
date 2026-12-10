@@ -1,0 +1,17 @@
+# On a real testbed. Needs settings.local.yaml (see settings.local.yaml.example) and an
+# imported topology (see docs/guides/netfaultbed.md); both stay out of git. Copy this file to
+# netfaultbed-example.local.yaml and set topology and control.address, then:
+#   uv run nasma doctor -e configs/experiments/netfaultbed-example.local.yaml
+#   uv run nasma run configs/experiments/netfaultbed-example.local.yaml
+description: The oracle on a real testbed.
+topology: TOPOLOGY-NAME.local
+scenarios: [testbed-transport-blackhole]
+treatments: [independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend:
+  kind: netfaultbed
+  control: {kind: onos, address: ONOS-ADDRESS-AS-SWITCHES-SEE-IT}
+  options: {settings: settings.local.yaml}
+# integrations:
+#   agennet: {settings: settings.local.yaml}   # AgenNet's bus: our events out, its alerts in
+budget: {deadline_s: 300}

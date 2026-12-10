@@ -1,0 +1,10 @@
+# Every scenario that fits the exchange network with static routes, with the scripted oracle, on Mininet
+# with standalone switches: organizations that meet at routers instead of sharing one subnet.
+#   scripts/dev python -m nasma admit configs/experiments/oracle-ixp-static.yaml
+#   scripts/dev python -m nasma run configs/experiments/oracle-ixp-static.yaml
+description: Pipeline check on the exchange network with static routes, on Mininet, no model.
+topology: ixp-static
+treatments: [native, independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: mininet, options: {datapath: user}}
+budget: {deadline_s: 120}

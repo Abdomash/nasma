@@ -1,0 +1,26 @@
+# A gray failure: the service is degraded, not down. Its target is live-a's own pass bound
+# (max_loss_pct), so recovered means the target is met again. The ticket states the target.
+# The experiment must not set workloads: they would replace the tuned ones here.
+description: The transport ring loses 10% of packets from cell site A toward the edge site; live video misses its 2% loss target.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      live video to the edge service ${mec_ip} stutters: their app reports several percent of packets lost,
+      above its 2% limit, while pages and photos still load
+faults:
+  - kind: link_impairment        # transport
+    class: packet_loss
+    # t1's egress toward t2, the direction iperf3 sends on client-b1-g1-t1-t2-e1-mec. It also carries
+    # ran-mon's pings toward the edge, so mobile-noc's RAN monitor sees the loss.
+    target: {link: [t1, t2]}
+    params: {loss_pct: 10}
+workloads:                       # mobile-noc's monitors need the social workloads
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+  # live-b holds port 5201 on mec, and a second iperf3 server cannot bind it
+  - {kind: flows, name: live-a, client: client, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 2, port: 5202}

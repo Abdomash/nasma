@@ -1,0 +1,21 @@
+# Scale follow-up: noise at scale. chain-12 with scale-blind-blackhole and
+# scale-masking-2, and three bystanders (national, subsea, wholesale) paged about a healthy path by
+# their scenarios' own latency checks. The quiet cells are scale-orgs-chain12-monitor's rows.
+#   scripts/parallel 4 configs/experiments/scale2-noise-chain12-monitor.yaml --output runs/study-v1
+description: Scale follow-up, chain-12 with bystanders paged about healthy things, monitors, four low-cost models.
+topology: chain-12
+scenarios: [scale-noise-blind-blackhole, scale-noise-masking-2]
+treatments: [native, independent, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: chain-12-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 3
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

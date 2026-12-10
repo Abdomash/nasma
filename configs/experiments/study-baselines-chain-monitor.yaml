@@ -1,0 +1,18 @@
+# Baselines on the chain, monitors: the oracle (ceiling) and noop (floor), no model calls.
+# The same cells as study-chain-monitor.yaml at two repeats: noop episodes on a fault run
+# to the deadline.
+#   scripts/parallel 8 configs/experiments/study-baselines-chain-monitor.yaml --output runs/study-v1
+description: Baselines, the chain, monitors, the oracle and noop.
+topology: chain-5
+scenarios: [chain-masking-3]
+treatments: [native, independent, direct, a2a]
+models:
+  - {name: oracle, provider: oracle}
+  - {name: noop, provider: noop}
+monitors: chain-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 2
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

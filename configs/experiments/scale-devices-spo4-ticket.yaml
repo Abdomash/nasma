@@ -1,0 +1,20 @@
+# Scale series on devices per organization: chain-5 with 4 switches each, with tickets: the customer's ISP hears first, and alerts are only recorded.
+# The fault is on every metro switch, so it spreads with the device count. The 2-switch
+# cells are scale-orgs-chain5-ticket's, which run the same scenario on chain-5.
+#   scripts/parallel 8 configs/experiments/scale-devices-spo4-ticket.yaml --output runs/study-v1
+description: Scale series on devices, chain-5 with 4 switches per organization, tickets, four low-cost models.
+topology: chain-5-spo4
+scenarios: [scale-blind-blackhole]
+treatments: [a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+  - {name: deepseek, model: deepseek/deepseek-v4.1-flash, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+  - {name: gemma, model: google/gemma-4-26b-a4b-it, max_retries: 5, extra_body: {provider: {order: [deepinfra/fp8], allow_fallbacks: false}}}
+monitors: chain-noc   # alerts are recorded; no agent sees them
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

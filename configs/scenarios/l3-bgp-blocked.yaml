@@ -1,0 +1,14 @@
+# The cause is on the exchange's switch, the ticket at the ISP. The rule drops only BGP toward the peering network,
+# a match the switch accepts although it carries other traffic.
+description: A flow on the exchange's switch drops BGP between the two members, so their session goes down.
+topology: [l3-proof.local, l3-twin]
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: acl_misconfiguration
+    target: {node: S1}
+    params:
+      match: {tcp_dst: 179, ip_dst: 10.255.0.0/24}
+      actions: [drop]
+workloads: [{kind: orders}]

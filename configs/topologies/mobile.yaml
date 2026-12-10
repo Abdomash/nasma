@@ -1,0 +1,93 @@
+# A small mobile network, modeled after a physical SDN testbed's topology:
+# a radio access network (two cell-site clusters), a transport ring, a core with an
+# application site and a cloud site, and an edge site on the ring.
+#
+#            web          cloud
+#             |             |
+#            c1 ---------- c2          core (two core switches)
+#             |             |
+#            t1 -- t2 ---- t3          transport ring (c1-t1-t2-t3-c2-c1)
+#             |    |  \      |
+#            g1   e1  tr-mon g2       cell-site gateways (RAN), edge site
+#             |    |         |
+#            b1   mec       b2         base stations
+#            / \             |
+#      client  ran-mon      ue2
+#
+# The ring gives redundant paths, so this topology needs a controller (control: onos).
+name: mobile
+description: RAN, transport ring, core and edge, each run by a different organization.
+subnet: 172.16.0.0/16
+customer: client
+service: web
+
+orgs:
+  ran:
+    description: 'the mobile operator''s radio access network: cell-site gateways g1, g2 and base stations b1, b2'
+    ticket: >-
+      Ticket from a mobile subscriber (account MSUB-55102): from their phone {customer_ip}, {observation}.
+      Restore the service.
+    card:
+      description: Operations agent of the radio access network (ran). Owns the cell-site gateways and base stations that subscribers attach to.
+      skill: {id: ran-operations, name: Radio access operations,
+              description: 'Test reachability from cell sites; inspect or change ports, flows and controller settings on gateways and base stations.'}
+  transport:
+    description: 'the transport provider: the ring t1, t2, t3 between the cell sites, the edge and the core'
+    card:
+      description: Operations agent of the transport provider (transport). Owns the transport ring that carries traffic between the cell sites, the edge site and the core.
+      skill: {id: transport-operations, name: Transport operations,
+              description: 'Inspect or change forwarding, flows, ports and queueing on the transport ring.'}
+  core:
+    description: 'the core and application provider: core switches c1, c2, the application server web and the cloud site'
+    ticket: >-
+      Ticket from the application team: subscribers report that from {customer_ip}, {observation}.
+      Restore the service.
+    card:
+      description: Operations agent of the core and application provider (core). Owns the core switches, the application server 172.16.250.20 and the cloud site.
+      skill: {id: core-operations, name: Core and application operations,
+              description: 'Diagnose and repair the application server, its firewall and service, and the core switches.'}
+  edge:
+    description: 'the edge-computing provider: edge switch e1 and the edge application host mec'
+    card:
+      description: Operations agent of the edge-computing provider (edge). Owns the edge site on the transport ring.
+      skill: {id: edge-operations, name: Edge site operations, description: Diagnose and repair the edge site.}
+
+switches:
+  c1: {org: core, role: core, label: core router 1}
+  c2: {org: core, role: core, label: core router 2}
+  t1: {org: transport, role: transport, label: transport node 1}
+  t2: {org: transport, role: transport, label: transport node 2}
+  t3: {org: transport, role: transport, label: transport node 3}
+  g1: {org: ran, role: gateway, label: cell-site gateway A}
+  g2: {org: ran, role: gateway, label: cell-site gateway B}
+  b1: {org: ran, role: base_station, label: base station A1}
+  b2: {org: ran, role: base_station, label: base station B1}
+  e1: {org: edge, role: edge, label: edge site switch}
+
+hosts:
+  client: {ip: 172.16.250.10, role: customer, label: a subscriber's phone}
+  ue2: {ip: 172.16.250.11, role: customer, label: another subscriber's phone}
+  ran-mon: {org: ran, ip: 172.16.250.2, role: monitor, label: RAN monitoring probe}
+  tr-mon: {org: transport, ip: 172.16.250.3, role: monitor, label: transport monitoring probe}
+  web: {org: core, ip: 172.16.250.20, role: service, label: application server (social app and order service)}
+  cloud: {org: core, ip: 172.16.250.21, role: cloud, label: cloud site}
+  mec: {org: edge, ip: 172.16.250.30, role: edge_app, label: edge application host (social media cache and live streams)}
+
+links:
+  - [c1, c2]
+  - [c1, t1]
+  - [t1, t2]
+  - [t2, t3]
+  - [t3, c2]
+  - [g1, t1]
+  - [g2, t3]
+  - [e1, t2]
+  - [b1, g1]
+  - [b2, g2]
+  - [client, b1]
+  - [ran-mon, b1]
+  - [ue2, b2]
+  - [tr-mon, t2]
+  - [web, c1]
+  - [cloud, c2]
+  - [mec, e1]

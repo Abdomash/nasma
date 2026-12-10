@@ -1,0 +1,8 @@
+# The cause is at the ISP, the complaint at the hosting provider: its customers' customers cannot reach it.
+description: The ISP's border router refuses the hosting provider's network from it, next to its usual filters.
+topology: ixp
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: bgp_prefix_filtered
+    target: {node: r1}
+    params: {neighbor: 192.0.2.3, prefix: '${service_prefix}'}

@@ -1,0 +1,10 @@
+# Runs on any topology with a core switch and a service host (selectors and @-organizations only).
+description: The first core switch drops traffic to the service; the customer's own provider gets the ticket.
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {role: core, first: true}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: [drop]

@@ -1,0 +1,16 @@
+# A testbed topology's twin on Mininet under ONOS, to try the testbed scenarios without the hardware.
+# It is large: run it on a machine with room to spare, and a kernel with netem (its links carry
+# delays and rates; WSL2's 5.15 kernel has no netem). Start a local ONOS first:
+#   scripts/onos start
+#   NASMA_NETWORK=nasma scripts/dev python -m nasma run configs/experiments/netfaultbed-twin.yaml
+description: The oracle on a testbed topology's twin, on Mininet under ONOS.
+topology: netfaultbed-twin-mobile_v1
+scenarios: [testbed-transport-blackhole]
+treatments: [independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend:
+  kind: mininet
+  control: {kind: onos, address: nasma-onos}
+  options: {datapath: user}
+workloads: [{kind: orders}]   # the testbed's path probes exist only on the hardware
+budget: {deadline_s: 300}

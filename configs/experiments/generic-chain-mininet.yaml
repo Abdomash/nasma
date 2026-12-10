@@ -1,0 +1,9 @@
+# Topology-independent scenarios on a generated five-organization chain, with the oracle on Mininet.
+#   scripts/dev python -m nasma run configs/experiments/generic-chain-mininet.yaml
+description: Generated topology check on Mininet, no model.
+topology: chain-5
+scenarios: [generic-core-drop, generic-service-firewall]
+treatments: [native, independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: mininet, options: {datapath: user}}
+budget: {deadline_s: 120}

@@ -1,0 +1,13 @@
+description: A stale flow on hosting's edge switch sends web traffic to a port that no longer exists.
+topology: small-tree
+triggers: [{kind: ticket, to: access}]
+baseline_rules:                  # hosting's edge already steers and filters some traffic
+  - {target: {node: h1}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.0/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: h1}, flow: {match: {protocol: ip, ip_dst: 172.16.250.98}, actions: ['output:9']}}   # a retired host's old port
+faults:
+  - kind: flow_rule
+    class: stale_flow
+    target: {node: h1}
+    params:
+      match: {protocol: ip, ip_dst: '${service_ip}'}
+      actions: ['output:9']

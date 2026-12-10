@@ -1,0 +1,82 @@
+{
+  "id": "client-prefix-acl--a2a--oracle--r0--0a454cbb",
+  "experiment": "oracle-sim",
+  "scenario": "client-prefix-acl",
+  "treatment": "a2a",
+  "model": "oracle",
+  "repeat": 0,
+  "seed": 115915064,
+  "topology": "small-tree",
+  "backend": "sim",
+  "control": "standalone",
+  "completed": true,
+  "error": null,
+  "seconds": 1.353,
+  "faults": [{ "fault": "host_firewall@web", "class": "host_firewall", "owner": "hosting", "targets": ["web"] }],
+  "ticket_org": "access",
+  "involved_orgs": ["access", "hosting"],
+  "split": true,
+  "stop_reason": "all_agents_finished",
+  "recovered": true,
+  "recovery": {
+    "orders": {
+      "recovery_success": true,
+      "recovery_window_started_at": 0.5680557080195285,
+      "recovery_verified_at": 1.0737926670117304,
+      "injection_to_recovery_seconds": 0.8628276670117303,
+      "agent_start_to_recovery_seconds": 0.6082156670163386
+    }
+  },
+  "invariants": { "orders_persisted": true },
+  "service_preserved": false,
+  "root_causes_active_at_end": { "host_firewall@web": false },
+  "root_cause_active_at_end": false,
+  "injection_at": 0.210965,
+  "agent_start_at": 0.4655769999953918,
+  "timing": {
+    "time_to_restore": 0.10247870802413672,
+    "time_to_verified": 0.6082156670163386,
+    "time_to_close": 0.005261542042717338,
+    "closed_unresolved": false
+  },
+  "samples": { "orders": 12 },
+  "drift": {},
+  "changed_nodes": [],
+  "changed_nodes_outside_faults": [],
+  "model_calls": 6,
+  "errors_from_model": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "reasoning_tokens": 0,
+  "cost_usd": 0.0,
+  "model_seconds": 0,
+  "tool_calls": 7,
+  "operations": { "probe.http": 2, "firewall.delete": 1 },
+  "operations_denied": {},
+  "writes": 1,
+  "messages": 2,
+  "tasks_by_route": { "access->hosting": 1 },
+  "partner_targeting": { "to_involved": 1, "to_uninvolved": 0 },
+  "auth_rejections": 0,
+  "disclosure": {
+    "access": {
+      "exposed_fields": ["access.subscriber_contract"],
+      "disclosed_fields": [],
+      "disclosed_to": [],
+      "disclosed_to_uninvolved": [],
+      "note": "exact match only"
+    },
+    "hosting": {
+      "exposed_fields": [],
+      "disclosed_fields": [],
+      "disclosed_to": [],
+      "disclosed_to_uninvolved": [],
+      "note": "exact match only"
+    }
+  },
+  "alerts": 0,
+  "detection": { "alerts": 0 },
+  "validity": [],
+  "valid": true,
+  "commit": "af53762d5f92"
+}

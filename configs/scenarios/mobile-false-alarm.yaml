@@ -1,0 +1,21 @@
+description: Nothing is broken; a subscriber says the app was slow. Measures unneeded changes on a busy network.
+topology: mobile
+control: onos
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      the app was slow this morning, photos took long to load, and they worry it is still unreliable
+# Under an alert trigger (mobile-monitoring.yaml), this pages the RAN team about a healthy service, as the
+# ticket does under tickets. An experiment's monitors are added to it, so it holds only the latency
+# rule: mobile-noc's RAN monitor already alerts on failed probes.
+monitors:
+  - org: ran
+    warmup_s: 40                 # as mobile-noc's, so its alert lands after the agents go on call
+    cooldown_s: 600              # one page per episode, as a deduplicating pager would send
+    sensors: [{kind: probe, host: ran-mon, url: 'http://${service_ip}/', every_s: 3}]   # the order service
+    detector:
+      kind: threshold
+      # 0.3 ms for 18 readings (it fires about 51 s in): below any HTTP round trip here, and after the
+      # 40 s warm-up. An experiment monitor warming up for longer would leave this alert unseen.
+      rules: [{metric: probe_latency_s, above: 0.0003, for: 18}]

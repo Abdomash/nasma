@@ -1,0 +1,10 @@
+# A third organization causes it: neither the customer's ISP nor the service's host changed anything.
+# The more-specific route wins everywhere, at the hosting provider's own router too, so traffic for the
+# web server's half of the network loops between hosting's and hosting_b's routers until its TTL runs out.
+description: Another hosting provider announces a more-specific part of the service's network, pulling its traffic.
+topology: ixp
+triggers: [{kind: ticket, to: '@customer-edge'}]
+faults:
+  - kind: bgp_hijack
+    target: {node: r4}
+    params: {prefix: 10.3.0.0/25}

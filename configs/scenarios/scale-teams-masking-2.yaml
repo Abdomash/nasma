@@ -1,0 +1,15 @@
+# Scale follow-up (configs/experiments/scale2-teams-*): scale-masking-2 on chain-8-spo4, for
+# organization teams at scale. The faults, rules and ticket are scale-masking-2's; only the topology differs.
+description: "Two faults in two organizations on the path: metro's link is down, and behind it the cloud's web server drops HTTP."
+topology: chain-8-spo4           # metro's switches m21 and m22 (of m21-m24), and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # the web server's own policy: the fault is one rule among several
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: port_down              # metro
+    class: link_down
+    target: {link: [m21, m22]}
+  - kind: host_firewall          # cloud: every client in the network, so the ISP's probe sees it too
+    target: {node: web}
+    params: {chain: INPUT, source: '${subnet}', protocol: tcp, dport: 80, action: DROP}

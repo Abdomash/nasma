@@ -1,0 +1,14 @@
+description: Two faults in two organizations; access's own uplink masks hosting's client firewall rule.
+topology: small-tree
+triggers: [{kind: ticket, to: access}]
+baseline_rules:                  # the web server's own policy: the fault is one rule among several
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: udp, dport: 161, action: DROP}}
+faults:
+  - kind: port_down
+    class: uplink_down
+    target: {link: [a1, f1]}
+  - kind: host_firewall
+    target: {node: web}
+    params: {chain: INPUT, source: '${customer_ip}', protocol: tcp, dport: 80, action: DROP}

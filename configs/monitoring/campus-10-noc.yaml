@@ -1,0 +1,96 @@
+# What each organization of campus-10 (and campus-10-tree) watches, written by scripts/campus_configs.py:
+# edit the script, not this file. Each organization reads only what it owns, and its alerts go only to itself.
+# - Every building probes the order service from its monitoring host and watches its own switches' ports.
+#   Its port counters read 24 switches, so they read every 10 s rather than every 2 s.
+# - The central network team watches the core's ports: port_up, and a traffic-drop z-score. The core
+#   carries every building, so its z-score divides by a spread of at least 20 packets per second
+#   (floor): with threshold 4, a drop under 80 packets per second never alerts. Losing the order
+#   service's few packets per second stays under that, and a blackhole toward the data center on the
+#   core is invisible to it, while every building's probe sees it.
+# - The data-center team watches its server: the order service up, and orders arriving (orders_ps from
+#   /stats, which counts orders only: a requests_ps rule there would read 0 and alert all the time).
+#   Orders come from two buildings, so losing one building's orders does not bring the rate under 0.1.
+# - The ISP watches its hub's ports.
+
+monitors:
+  - org: isp
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 5}]                                  # isp1
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: central
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                  # core1 core2
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: central
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2, floor: 20}
+  - org: datacenter
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # dc1
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: bldg01
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b01mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg02
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b02mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg03
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b03mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg04
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b04mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg05
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b05mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg06
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b06mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg07
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b07mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg08
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b08mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg09
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b09mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}
+  - org: bldg10
+    warmup_s: 40
+    sensors:
+      - {kind: port_counters, every_s: 10}
+      - {kind: probe, host: b10mon, url: 'http://${service_ip}/', every_s: 5}
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2}]}

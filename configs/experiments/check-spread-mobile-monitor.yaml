@@ -1,0 +1,24 @@
+# Premature closure vs how many transport switches drop the traffic (1, 2, 3).
+# Same seed, workloads, monitors and budget as study-mobile-monitor, so the 3-switch cell's r0-r4
+# are that file's episodes (same ids): copy them into the output and the runner skips them.
+#   scripts/parallel --onos-running 8 configs/experiments/check-spread-mobile-monitor.yaml --output runs/study-v1
+description: Transport blackhole on 1, 2 and 3 switches, monitors, haiku and luna.
+topology: mobile
+scenarios: [mobile-transport-blackhole-t1, mobile-transport-blackhole-t1t3, mobile-transport-blackhole]
+treatments: [native, a2a]
+models:
+  # provider-default sampling, one upstream each, no fallbacks (docs/concepts/agents.md)
+  - {name: haiku, model: anthropic/claude-haiku-5.5, max_retries: 5, extra_body: {provider: {order: [anthropic], allow_fallbacks: false}}}
+  - {name: luna, model: openai/gpt-6-luna, max_retries: 5, extra_body: {provider: {order: [openai], allow_fallbacks: false}}}
+workloads:                      # the study's mobile traffic: mobile-noc's monitors need it
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+monitors: mobile-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 10
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

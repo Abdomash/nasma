@@ -1,0 +1,20 @@
+# Owner-visible to the building: an ACL on building 01's distribution switches drops its own subnet's
+# HTTP to the order service, so only building 01 loses the service. Its monitoring host is in that
+# subnet, so its probe fails and pages building 01; every other building's probe still works.
+description: An ACL in the customer's building drops that building's HTTP to the order service.
+topology: [campus-10, campus-20, campus-10-tree, campus-20-tree]
+triggers: [{kind: ticket, to: '@customer-edge'}]   # bldg01
+workloads:                       # the order service has users in two buildings
+  - {kind: orders, name: shop-a, client: b01u1, service: web}
+  - {kind: orders, name: shop-b, client: b02u1, service: web}
+baseline_rules:                  # the building's own policy: the fault is one rule among several
+  # ip_dst stays outside the service's address, so no rule overlaps the fault's match
+  - {target: {org: bldg01, role: distribution}, flow: {match: {protocol: tcp, ip_dst: 172.16.250.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {org: bldg01, role: distribution}, flow: {match: {protocol: udp, ip_dst: 172.16.250.240/28, udp_dst: 161}, actions: [drop]}}
+faults:
+  - kind: flow_rule
+    class: acl_misconfiguration
+    target: {org: bldg01, role: distribution}       # b01d1 and b01d2: either path carries the traffic
+    params:
+      match: {protocol: tcp, ip_src: 172.16.1.0/24, ip_dst: '${service_ip}', tcp_dst: 80}
+      actions: [drop]

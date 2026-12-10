@@ -1,0 +1,76 @@
+# Agent harnesses on the mobile network: Claude Code with Haiku 5.5, Codex with Luna, and the mixed cells, where
+# Claude Code runs ran, core and Codex runs transport, edge.
+# The NASMA-loop cells are study-mobile-monitor's rows, with the same scenario, monitors, seed and budget.
+# Both CLIs reach OpenRouter with the key in OPENAI_API_KEY (docs/concepts/agents.md, "External agents").
+# Prices: OpenRouter's catalogue, 2026-11-29, but Luna's input is the 0.125 OpenRouter bills.
+#   scripts/parallel --onos-running 8 configs/experiments/study-harness-mobile.yaml --output runs/study-v1
+description: The mobile network, Claude Code with Haiku, Codex with Luna, and one of the two per organization.
+topology: mobile
+scenarios: [mobile-transport-blackhole]
+treatments:
+  - name: independent-claude-code-haiku
+    agents: per_org
+    channel: none
+    agent: external
+    command: &claude [claude, -p, '{brief}', --model, anthropic/claude-haiku-5.5, --mcp-config, '{mcp_config}',
+                      --strict-mcp-config, --tools, '', --allowedTools, mcp__nasma, --append-system-prompt, '{system}',
+                      --output-format, stream-json, --verbose]
+    env: &env
+      ANTHROPIC_BASE_URL: https://openrouter.ai/api
+      ANTHROPIC_AUTH_TOKEN: env:OPENAI_API_KEY
+      ANTHROPIC_API_KEY: ''                     # empty, so Claude Code uses the token
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: anthropic/claude-haiku-5.5
+      ANTHROPIC_SMALL_FAST_MODEL: anthropic/claude-haiku-5.5
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+      CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS: '1'
+      DISABLE_AUTOUPDATER: '1'
+      MAX_THINKING_TOKENS: '0'
+    price_usd_per_million_tokens: &haiku {anthropic/claude-haiku-5.5: {input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125}}
+  - name: independent-codex-luna
+    agents: per_org
+    channel: none
+    agent: external
+    command: &codex [codex, exec, --json, --skip-git-repo-check, --ignore-rules,
+                     --dangerously-bypass-approvals-and-sandbox, -m, openai/gpt-6-luna,
+                     -c, model_provider=openrouter, -c, model_providers.openrouter.name=OpenRouter,
+                     -c, model_providers.openrouter.base_url=https://openrouter.ai/api/v1,
+                     -c, model_providers.openrouter.env_key=OPENAI_API_KEY, -c, model_providers.openrouter.wire_api=responses,
+                     -c, model_reasoning_effort=medium, -c, web_search=disabled,
+                     -c, 'mcp_servers.nasma.url="{mcp_url}"', -c, 'developer_instructions={system}',
+                     --disable, shell_tool, --disable, unified_exec, --disable, shell_snapshot, --disable, view_image,
+                     --disable, image_generation, --disable, apps, --disable, plugins, --disable, remote_plugin,
+                     --disable, browser_use, --disable, browser_use_external, --disable, in_app_browser,
+                     --disable, computer_use, --disable, goals, --disable, multi_agent, --disable, daemon_auto_start,
+                     --disable, sleep_tool, --disable, hooks, --disable, skill_search, --disable, tool_suggest,
+                     '{brief}']
+    env: *env
+    price_usd_per_million_tokens: &luna {openai/gpt-6-luna: {input: 0.125, output: 0.5, cache_read: 0.01}}
+  - name: independent-mixed
+    agents: per_org
+    channel: none
+    agent: external
+    commands: &mixed
+      ran: *claude
+      core: *claude
+      transport: *codex
+      edge: *codex
+    env: *env
+    price_usd_per_million_tokens: &both
+      anthropic/claude-haiku-5.5: {input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125}
+      openai/gpt-6-luna: {input: 0.125, output: 0.5, cache_read: 0.01}
+  - {name: a2a-claude-code-haiku, agents: per_org, channel: a2a, agent: external, command: *claude, env: *env, price_usd_per_million_tokens: *haiku}
+  - {name: a2a-codex-luna, agents: per_org, channel: a2a, agent: external, command: *codex, env: *env, price_usd_per_million_tokens: *luna}
+  - {name: a2a-mixed, agents: per_org, channel: a2a, agent: external, commands: *mixed, env: *env, price_usd_per_million_tokens: *both}
+models: [{name: mixed, provider: noop}]   # names the mixed cells; the single-CLI cells report the model their command names
+workloads:                      # the same traffic as study-mobile-monitor: mobile-noc's monitors need it
+  - {kind: social, name: social-a, client: client, origin: web, edge: mec, users: 6}
+  - {kind: social, name: social-b, client: ue2, origin: web, edge: mec, users: 6}
+  - {kind: flows, name: live-b, client: ue2, server: mec, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: orders, name: shop-a, client: client, service: web}
+monitors: mobile-noc
+triggers: [{kind: alert, quiet_s: 45}]
+repeats: 5
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, control: {kind: onos, address: nasma-onos}, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

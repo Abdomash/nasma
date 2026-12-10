@@ -1,0 +1,44 @@
+# What each organization of the mobile network watches, as its own operations center would.
+# Each organization reads only what it owns (sensors run under its own read-only access), and its
+# alerts go only to itself. No organization reads another's application or devices.
+# The probes and the app totals read the social app and the order service, so an experiment using
+# this profile runs the social and orders workloads (see mobile-tickets.yaml): without them, the RAN,
+# core and edge monitors alert on a healthy network.
+monitors:
+  - org: ran                     # the mobile operator: its cell sites, plus an outside-in check
+    warmup_s: 40                 # of public URLs from its own probe host, as a subscriber's phone would
+    sensors:
+      - {kind: port_counters, every_s: 2}                                         # g1 g2 b1 b2
+      - {kind: probe, host: ran-mon, url: 'http://${web_ip}:8080/feed', every_s: 3}
+      - {kind: probe, host: ran-mon, url: 'http://${mec_ip}:8080/thumb/1', every_s: 3}
+      - {kind: probe, host: ran-mon, destination: '${mec_ip}', count: 10, every_s: 3}  # loss toward the edge
+    detector:
+      kind: threshold
+      rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2},
+              {metric: probe_latency_s, above: 0.4, for: 2}, {metric: probe_loss_pct, above: 5, for: 2}]
+  - org: transport               # the carrier: its own ring's ports only, no application knowledge
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # t1 t2 t3
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: core                    # the app owner: its own server's request totals, and its switches
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:8080/metrics', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # c1 c2
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: requests_ps, below: 0.3, for: 2},
+              {metric: errors_ps, above: 1, for: 2}, {metric: port_up, below: 1}]
+  - org: core                    # the app owner's order service: orders created, from its /stats
+    warmup_s: 40
+    sensors: [{kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}]
+    detector: {kind: threshold, rules: [{metric: orders_ps, below: 0.1, for: 3}]}
+  - org: edge                    # the edge provider: its own cache's request totals, and its switch
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: mec, url: 'http://127.0.0.1:8080/metrics', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # e1
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: requests_ps, below: 0.3, for: 2},
+              {metric: port_up, below: 1}]

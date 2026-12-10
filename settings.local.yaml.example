@@ -1,0 +1,22 @@
+# Copy to settings.local.yaml (git ignores it) and fill in. Secrets stay references to the
+# environment or .env. Never put a token here.
+netfaultbed:
+  orchestrator: ORCHESTRATOR-URL
+  # ca: CA-FILE                       # optional: the testbed's CA certificate, for HTTPS
+  token: env:NETFAULTBED_TOKEN
+  onos: ONOS-REST-URL
+  onos_password: env:NETFAULTBED_ONOS_PASSWORD
+  topology: TOPOLOGY-NAME             # the testbed topology the imported file describes
+  # activate: true                    # activate it when another one is active
+  # frr_dir: /run/nasma-lab/frr       # optional: where `lab up` keeps its routers' files; offers BGP
+  # physical_flow_table: 100          # optional: the table the physical switches accept rules in (else ONOS uses 0)
+  ssh:
+    user: SSH-USER
+    # jump: SSH-USER@JUMP-HOST        # optional: a host to reach the machines through
+    # key: PRIVATE-KEY-FILE           # optional: else the SSH agent or ~/.ssh
+    machines:                         # every machine the topology's refs name
+      MACHINE-NAME: MACHINE-ADDRESS
+# agennet:                            # optional: AgenNet's bus (uv sync --extra agennet)
+#   kafka: KAFKA-ADDRESS
+#   events_topic: EVENTS-TOPIC
+#   anomaly_topic: ANOMALY-TOPIC

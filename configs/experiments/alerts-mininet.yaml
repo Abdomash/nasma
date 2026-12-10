@@ -1,0 +1,9 @@
+# Alert-triggered scenarios with the oracle on Mininet: monitors catch the fault, agents wake on alerts.
+#   scripts/dev python -m nasma run configs/experiments/alerts-mininet.yaml
+description: Monitor check on Mininet, no model.
+topology: small-tree
+scenarios: [fabric-blackhole-alert, fabric-link-flap-alert]
+treatments: [independent, a2a]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: mininet, options: {datapath: user}}
+budget: {deadline_s: 180}

@@ -1,0 +1,749 @@
+{
+  "id": "mobile-transport-blackhole--a2a--haiku--r1--7253372c",
+  "experiment": "study-mobile-monitor",
+  "scenario": {
+    "name": "mobile-transport-blackhole",
+    "description": "Every transport node drops traffic to the application server; the RAN team gets the ticket.",
+    "topology": "mobile",
+    "control": "onos",
+    "triggers": [
+      {
+        "kind": "alert",
+        "quiet_s": 45
+      }
+    ],
+    "faults": [
+      {
+        "kind": "flow_rule",
+        "target": {
+          "node": null,
+          "nodes": null,
+          "role": "transport",
+          "org": null,
+          "kind": null,
+          "port": null,
+          "link": null,
+          "first": false
+        },
+        "params": {
+          "match": {
+            "protocol": "ip",
+            "ip_dst": "${service_ip}"
+          },
+          "actions": [
+            "drop"
+          ]
+        },
+        "label": "blackhole_rule",
+        "at_s": null,
+        "duration_s": null
+      }
+    ],
+    "workloads": [
+      {
+        "kind": "social",
+        "name": "social-a",
+        "client": "client",
+        "origin": "web",
+        "edge": "mec",
+        "users": 6
+      },
+      {
+        "kind": "social",
+        "name": "social-b",
+        "client": "ue2",
+        "origin": "web",
+        "edge": "mec",
+        "users": 6
+      },
+      {
+        "kind": "flows",
+        "name": "live-b",
+        "client": "ue2",
+        "server": "mec",
+        "protocol": "udp",
+        "rate_mbit": 2,
+        "max_loss_pct": 5
+      },
+      {
+        "kind": "orders",
+        "name": "shop-a",
+        "client": "client",
+        "service": "web"
+      }
+    ],
+    "monitors": [
+      {
+        "org": "ran",
+        "detector": {
+          "kind": "threshold",
+          "rules": [
+            {
+              "metric": "port_up",
+              "below": 1
+            },
+            {
+              "metric": "probe_ok",
+              "below": 1,
+              "for": 2
+            },
+            {
+              "metric": "probe_latency_s",
+              "above": 0.4,
+              "for": 2
+            },
+            {
+              "metric": "probe_loss_pct",
+              "above": 5,
+              "for": 2
+            }
+          ]
+        },
+        "sensors": [
+          {
+            "kind": "port_counters",
+            "every_s": 2
+          },
+          {
+            "kind": "probe",
+            "host": "ran-mon",
+            "url": "http://${web_ip}:8080/feed",
+            "every_s": 3
+          },
+          {
+            "kind": "probe",
+            "host": "ran-mon",
+            "url": "http://${mec_ip}:8080/thumb/1",
+            "every_s": 3
+          },
+          {
+            "kind": "probe",
+            "host": "ran-mon",
+            "destination": "${mec_ip}",
+            "count": 10,
+            "every_s": 3
+          }
+        ],
+        "notify": null,
+        "warmup_s": 40.0,
+        "cooldown_s": 30.0
+      },
+      {
+        "org": "transport",
+        "detector": {
+          "kind": "zscore",
+          "metrics": [
+            "tx_pps"
+          ],
+          "direction": "drop",
+          "threshold": 4,
+          "for": 2
+        },
+        "sensors": [
+          {
+            "kind": "port_counters",
+            "every_s": 2
+          }
+        ],
+        "notify": null,
+        "warmup_s": 40.0,
+        "cooldown_s": 30.0
+      },
+      {
+        "org": "core",
+        "detector": {
+          "kind": "threshold",
+          "rules": [
+            {
+              "metric": "app_up",
+              "below": 1,
+              "for": 2
+            },
+            {
+              "metric": "requests_ps",
+              "below": 0.3,
+              "for": 2
+            },
+            {
+              "metric": "errors_ps",
+              "above": 1,
+              "for": 2
+            },
+            {
+              "metric": "port_up",
+              "below": 1
+            }
+          ]
+        },
+        "sensors": [
+          {
+            "kind": "app_metrics",
+            "host": "web",
+            "url": "http://127.0.0.1:8080/metrics",
+            "every_s": 3
+          },
+          {
+            "kind": "port_counters",
+            "every_s": 2
+          }
+        ],
+        "notify": null,
+        "warmup_s": 40.0,
+        "cooldown_s": 30.0
+      },
+      {
+        "org": "core",
+        "detector": {
+          "kind": "threshold",
+          "rules": [
+            {
+              "metric": "orders_ps",
+              "below": 0.1,
+              "for": 3
+            }
+          ]
+        },
+        "sensors": [
+          {
+            "kind": "app_metrics",
+            "host": "web",
+            "url": "http://127.0.0.1:80/stats",
+            "every_s": 3
+          }
+        ],
+        "notify": null,
+        "warmup_s": 40.0,
+        "cooldown_s": 30.0
+      },
+      {
+        "org": "edge",
+        "detector": {
+          "kind": "threshold",
+          "rules": [
+            {
+              "metric": "app_up",
+              "below": 1,
+              "for": 2
+            },
+            {
+              "metric": "requests_ps",
+              "below": 0.3,
+              "for": 2
+            },
+            {
+              "metric": "port_up",
+              "below": 1
+            }
+          ]
+        },
+        "sensors": [
+          {
+            "kind": "app_metrics",
+            "host": "mec",
+            "url": "http://127.0.0.1:8080/metrics",
+            "every_s": 3
+          },
+          {
+            "kind": "port_counters",
+            "every_s": 2
+          }
+        ],
+        "notify": null,
+        "warmup_s": 40.0,
+        "cooldown_s": 30.0
+      }
+    ],
+    "baseline_rules": [],
+    "expect_break": true
+  },
+  "topology": {
+    "name": "mobile",
+    "description": "RAN, transport ring, core and edge, each run by a different organization.",
+    "subnet": "172.16.0.0/16",
+    "customer": "client",
+    "service": "web",
+    "service_port": 80,
+    "private_dirs": [
+      "/srv/org",
+      "/var/lib/orders"
+    ],
+    "orgs": {
+      "ran": {
+        "description": "the mobile operator's radio access network: cell-site gateways g1, g2 and base stations b1, b2",
+        "ticket": "Ticket from a mobile subscriber (account MSUB-55102): from their phone {customer_ip}, {observation}. Restore the service.",
+        "card": {
+          "description": "Operations agent of the radio access network (ran). Owns the cell-site gateways and base stations that subscribers attach to.",
+          "skill": {
+            "id": "ran-operations",
+            "name": "Radio access operations",
+            "description": "Test reachability from cell sites; inspect or change ports, flows and controller settings on gateways and base stations."
+          }
+        },
+        "asn": null
+      },
+      "transport": {
+        "description": "the transport provider: the ring t1, t2, t3 between the cell sites, the edge and the core",
+        "ticket": "Ticket: from client {customer_ip}, {observation}. Restore the service.",
+        "card": {
+          "description": "Operations agent of the transport provider (transport). Owns the transport ring that carries traffic between the cell sites, the edge site and the core.",
+          "skill": {
+            "id": "transport-operations",
+            "name": "Transport operations",
+            "description": "Inspect or change forwarding, flows, ports and queueing on the transport ring."
+          }
+        },
+        "asn": null
+      },
+      "core": {
+        "description": "the core and application provider: core switches c1, c2, the application server web and the cloud site",
+        "ticket": "Ticket from the application team: subscribers report that from {customer_ip}, {observation}. Restore the service.",
+        "card": {
+          "description": "Operations agent of the core and application provider (core). Owns the core switches, the application server 172.16.250.20 and the cloud site.",
+          "skill": {
+            "id": "core-operations",
+            "name": "Core and application operations",
+            "description": "Diagnose and repair the application server, its firewall and service, and the core switches."
+          }
+        },
+        "asn": null
+      },
+      "edge": {
+        "description": "the edge-computing provider: edge switch e1 and the edge application host mec",
+        "ticket": "Ticket: from client {customer_ip}, {observation}. Restore the service.",
+        "card": {
+          "description": "Operations agent of the edge-computing provider (edge). Owns the edge site on the transport ring.",
+          "skill": {
+            "id": "edge-operations",
+            "name": "Edge site operations",
+            "description": "Diagnose and repair the edge site."
+          }
+        },
+        "asn": null
+      }
+    },
+    "switches": {
+      "c1": {
+        "org": "core",
+        "role": "core",
+        "dpid": "0000000000000001",
+        "label": "core router 1",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "c2": {
+        "org": "core",
+        "role": "core",
+        "dpid": "0000000000000002",
+        "label": "core router 2",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "t1": {
+        "org": "transport",
+        "role": "transport",
+        "dpid": "0000000000000003",
+        "label": "transport node 1",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "t2": {
+        "org": "transport",
+        "role": "transport",
+        "dpid": "0000000000000004",
+        "label": "transport node 2",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "t3": {
+        "org": "transport",
+        "role": "transport",
+        "dpid": "0000000000000005",
+        "label": "transport node 3",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "g1": {
+        "org": "ran",
+        "role": "gateway",
+        "dpid": "0000000000000006",
+        "label": "cell-site gateway A",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "g2": {
+        "org": "ran",
+        "role": "gateway",
+        "dpid": "0000000000000007",
+        "label": "cell-site gateway B",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "b1": {
+        "org": "ran",
+        "role": "base_station",
+        "dpid": "0000000000000008",
+        "label": "base station A1",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "b2": {
+        "org": "ran",
+        "role": "base_station",
+        "dpid": "0000000000000009",
+        "label": "base station B1",
+        "ref": "",
+        "carries_other_traffic": false
+      },
+      "e1": {
+        "org": "edge",
+        "role": "edge",
+        "dpid": "000000000000000a",
+        "label": "edge site switch",
+        "ref": "",
+        "carries_other_traffic": false
+      }
+    },
+    "hosts": {
+      "client": {
+        "org": null,
+        "ip": "172.16.250.10",
+        "mac": "00:00:00:00:00:01",
+        "role": "customer",
+        "label": "a subscriber's phone",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "ue2": {
+        "org": null,
+        "ip": "172.16.250.11",
+        "mac": "00:00:00:00:00:02",
+        "role": "customer",
+        "label": "another subscriber's phone",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "ran-mon": {
+        "org": "ran",
+        "ip": "172.16.250.2",
+        "mac": "00:00:00:00:00:03",
+        "role": "monitor",
+        "label": "RAN monitoring probe",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "tr-mon": {
+        "org": "transport",
+        "ip": "172.16.250.3",
+        "mac": "00:00:00:00:00:04",
+        "role": "monitor",
+        "label": "transport monitoring probe",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "web": {
+        "org": "core",
+        "ip": "172.16.250.20",
+        "mac": "00:00:00:00:00:05",
+        "role": "service",
+        "label": "application server (social app and order service)",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "cloud": {
+        "org": "core",
+        "ip": "172.16.250.21",
+        "mac": "00:00:00:00:00:06",
+        "role": "cloud",
+        "label": "cloud site",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      },
+      "mec": {
+        "org": "edge",
+        "ip": "172.16.250.30",
+        "mac": "00:00:00:00:00:07",
+        "role": "edge_app",
+        "label": "edge application host (social media cache and live streams)",
+        "ref": "",
+        "files": {},
+        "gateway": null
+      }
+    },
+    "routers": {},
+    "links": [
+      {
+        "a": {
+          "node": "c1",
+          "port": 1
+        },
+        "b": {
+          "node": "c2",
+          "port": 1
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "c1",
+          "port": 2
+        },
+        "b": {
+          "node": "t1",
+          "port": 1
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "t1",
+          "port": 2
+        },
+        "b": {
+          "node": "t2",
+          "port": 1
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "t2",
+          "port": 2
+        },
+        "b": {
+          "node": "t3",
+          "port": 1
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "t3",
+          "port": 2
+        },
+        "b": {
+          "node": "c2",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "g1",
+          "port": 1
+        },
+        "b": {
+          "node": "t1",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "g2",
+          "port": 1
+        },
+        "b": {
+          "node": "t3",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "e1",
+          "port": 1
+        },
+        "b": {
+          "node": "t2",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "b1",
+          "port": 1
+        },
+        "b": {
+          "node": "g1",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "b2",
+          "port": 1
+        },
+        "b": {
+          "node": "g2",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "client",
+          "port": 0
+        },
+        "b": {
+          "node": "b1",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "ran-mon",
+          "port": 0
+        },
+        "b": {
+          "node": "b1",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "ue2",
+          "port": 0
+        },
+        "b": {
+          "node": "b2",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "tr-mon",
+          "port": 0
+        },
+        "b": {
+          "node": "t2",
+          "port": 4
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "web",
+          "port": 0
+        },
+        "b": {
+          "node": "c1",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "cloud",
+          "port": 0
+        },
+        "b": {
+          "node": "c2",
+          "port": 3
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      },
+      {
+        "a": {
+          "node": "mec",
+          "port": 0
+        },
+        "b": {
+          "node": "e1",
+          "port": 2
+        },
+        "rate_mbit": null,
+        "delay_ms": null
+      }
+    ]
+  },
+  "treatment": {
+    "name": "a2a",
+    "agents": "per_org",
+    "channel": "a2a",
+    "toolset": "typed",
+    "agent": "harness",
+    "command": [],
+    "commands": {},
+    "env": {},
+    "price_usd_per_million_tokens": {}
+  },
+  "teams": null,
+  "model": {
+    "name": "haiku",
+    "provider": "openai",
+    "model": "anthropic/claude-haiku-5.5",
+    "base_url": null,
+    "api_key": null,
+    "temperature": null,
+    "max_tokens": null,
+    "extra_body": {
+      "provider": {
+        "order": [
+          "anthropic"
+        ],
+        "allow_fallbacks": false
+      }
+    },
+    "max_retries": 5,
+    "price_usd_per_million_tokens": null
+  },
+  "repeat": 1,
+  "seed": 3722835038,
+  "workload_seed": 1824466580,
+  "backend": {
+    "kind": "mininet",
+    "control": {
+      "kind": "onos",
+      "address": "nasma-onos",
+      "openflow_port": 6653,
+      "rest_url": null,
+      "user": "onos",
+      "password": "rocks"
+    },
+    "options": {
+      "datapath": "user"
+    }
+  },
+  "integrations": {},
+  "budget": {
+    "mode": "per_agent",
+    "model_calls": 40,
+    "tokens": 600000,
+    "deadline_s": 600.0,
+    "tail_s": 25.0,
+    "grace_s": 120.0
+  },
+  "limits": {
+    "max_writes": 200,
+    "max_writes_per_minute": 60,
+    "dry_run": false
+  },
+  "pace": 1.0
+}

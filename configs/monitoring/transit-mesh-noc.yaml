@@ -1,0 +1,44 @@
+# What each organization of the transit mesh watches, as its own operations center would, in the
+# style of ixp-noc and chain-noc. Each organization reads only what it owns (sensors run under its
+# own read-only access), and its alerts go only to itself. Routers are not sensed: port_counters reads
+# switches only. hosting's app totals come from the order service's /stats, which counts orders only:
+# a rule on requests_ps there would read 0 and alert all the time.
+monitors:
+  - org: access                  # the ISP: its switch, plus an outside-in check of the service
+    warmup_s: 40                 # from its own monitoring host, as the customer would see it
+    sensors:
+      - {kind: port_counters, every_s: 2}                                         # a1
+      - {kind: probe, host: amon, url: 'http://${service_ip}/', every_s: 3}
+    detector:
+      kind: threshold
+      rules: [{metric: port_up, below: 1}, {metric: probe_ok, below: 1, for: 2},
+              {metric: probe_latency_s, above: 0.4, for: 2}]
+  - org: transit_a               # each carrier: its own switches' ports, no application knowledge
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # ta1 ta2
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: transit_a
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: transit_b
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # tb1 tb2
+    detector: {kind: threshold, rules: [{metric: port_up, below: 1}]}
+  - org: transit_b
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}
+  - org: hosting                 # the service's host: its order service, read on the server, and h1
+    warmup_s: 40
+    sensors:
+      - {kind: app_metrics, host: web, url: 'http://127.0.0.1:80/stats', every_s: 3}
+      - {kind: port_counters, every_s: 2}                                         # h1
+    detector:
+      kind: threshold
+      rules: [{metric: app_up, below: 1, for: 2}, {metric: orders_ps, below: 0.1, for: 3},
+              {metric: port_up, below: 1}]
+  - org: hosting                 # and a drop in its own switch's traffic
+    warmup_s: 40
+    sensors: [{kind: port_counters, every_s: 2}]                                   # h1
+    detector: {kind: zscore, metrics: [tx_pps], direction: drop, threshold: 4, for: 2}

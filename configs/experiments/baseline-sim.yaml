@@ -1,0 +1,15 @@
+# The floor and the ceiling on the simulator: an agent that does nothing next to the scripted oracle,
+# on every small-tree scenario the simulator supports. A fault scenario the do-nothing agent recovers
+# measures nothing about agents; on a false alarm, its score is what restraint alone earns. No root,
+# no model.
+#   uv run nasma run baseline-sim
+#   uv run nasma report runs/baseline-sim --by scenario,model
+description: Do-nothing baseline and the oracle on the simulator.
+topology: small-tree
+treatments: [native]
+models:
+  - {name: noop, provider: noop}
+  - {name: oracle, provider: oracle}
+backend: {kind: sim, options: {time_scale: 0}}
+budget: {deadline_s: 60, tail_s: 14}
+pace: 0.05

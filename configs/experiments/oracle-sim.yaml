@@ -1,0 +1,10 @@
+# Every small-tree scenario the simulator supports, under every treatment, with the scripted oracle
+# on the in-memory simulator: a check of the whole pipeline in about six minutes (most of it in the
+# link-flap episodes, which never recover and run to their deadline or call budget), no root, no model.
+description: Pipeline check on the simulator.
+topology: small-tree
+treatments: [native, independent, a2a, direct]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: sim, options: {time_scale: 0}}
+budget: {deadline_s: 60, tail_s: 14}
+pace: 0.05

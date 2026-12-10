@@ -1,0 +1,8 @@
+description: Core switch f1 points at the wrong controller port, never connects, and drops everything.
+control: onos
+topology: small-tree
+triggers: [{kind: ticket, to: access}]
+faults:
+  - kind: controller_mismatch
+    class: southbound_mismatch
+    target: {node: f1}

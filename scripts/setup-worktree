@@ -1,0 +1,38 @@
+#!/bin/sh
+# Make a fresh checkout (a new clone or a git worktree) runnable, doing only what is missing.
+# Safe to rerun: each step is skipped when its result is already there and up to date.
+#   scripts/setup-worktree
+# A worktree has only the tracked files: no .venv, no viewer/node_modules, no .env.
+set -e
+repo=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo"
+
+# Python: uv sync is a no-op when .venv already matches uv.lock, but still costs a resolve, so skip
+# it when the lock has not changed since the last sync.
+if [ ! -d .venv ] || [ uv.lock -nt .venv/.synced ]; then
+  echo '== python (uv sync --all-extras)'
+  uv sync --all-extras --quiet
+  touch .venv/.synced
+fi
+
+# Viewer: same idea, keyed on the lockfile. Without pnpm the Python checks still run; the viewer's fail
+# when they start.
+if ! command -v pnpm > /dev/null; then
+  echo '== viewer skipped: no pnpm (the viewer and its checks need Node and pnpm)' >&2
+elif [ ! -d viewer/node_modules ] || [ viewer/pnpm-lock.yaml -nt viewer/node_modules/.synced ]; then
+  echo '== viewer (pnpm install)'
+  (cd viewer && pnpm install --frozen-lockfile --silent)
+  touch viewer/node_modules/.synced
+fi
+
+# .env (model keys) and runs/ (results the viewer's dev server opens) are ignored by git, so a
+# worktree lacks them. Link the main checkout's rather than copy them: a key changed there is seen
+# here, and runs/ can be gigabytes.
+main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+if [ "$main" != "$repo" ]; then
+  for f in .env runs; do
+    if [ ! -e "$f" ] && [ -e "$main/$f" ]; then ln -s "$main/$f" "$f" && echo "== linked $f from the main checkout"; fi
+  done
+fi
+
+echo 'ready'

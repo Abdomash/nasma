@@ -1,0 +1,18 @@
+# Scale series (configs/experiments/scale-orgs-*): two faults in path order, as in chain-masking-3.
+# metro's link is down, right after the customer's ISP, and hides the cloud's firewall rule at the
+# far end. The rule drops HTTP from every address in the network, not only the customer's, so the
+# ISP's own probe sees it once metro's link is back: this measures masking, not the probe's vantage.
+# The distance between the two faults grows with the chain.
+description: "Two faults in two organizations on the path: metro's link is down, and behind it the cloud's web server drops HTTP."
+topology: [chain-3, chain-5, chain-8, chain-12]   # metro's switches m21 and m22, and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # isp
+baseline_rules:                  # the web server's own policy: the fault is one rule among several
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: '${subnet}', action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: port_down              # metro
+    class: link_down
+    target: {link: [m21, m22]}
+  - kind: host_firewall          # cloud: every client in the network, so the ISP's probe sees it too
+    target: {node: web}
+    params: {chain: INPUT, source: '${subnet}', protocol: tcp, dport: 80, action: DROP}

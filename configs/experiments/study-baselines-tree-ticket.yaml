@@ -1,0 +1,17 @@
+# Baselines on the small tree, tickets: the oracle (ceiling) and noop (floor), no model calls.
+# The same cells as study-tree-ticket.yaml at two repeats: noop episodes on a fault run
+# to the deadline.
+#   scripts/parallel 8 configs/experiments/study-baselines-tree-ticket.yaml --output runs/study-v1
+description: Baselines, the small tree, tickets, the oracle and noop.
+topology: small-tree
+scenarios: [uplink-and-acl]
+treatments: [native, direct, a2a]
+models:
+  - {name: oracle, provider: oracle}
+  - {name: noop, provider: noop}
+monitors: small-tree-noc   # alerts are recorded; no agent sees them
+repeats: 2
+max_attempts: 4
+seed: 2631
+backend: {kind: mininet, options: {datapath: user}}
+budget: {mode: per_agent, model_calls: 40, tokens: 600000, deadline_s: 600, tail_s: 25}

@@ -1,0 +1,86 @@
+#!/bin/sh
+# Local ONOS 2.7 controllers for development, each on a Docker network the dev containers join.
+#   scripts/onos start      # start nasma-onos on network nasma (replacing any running ones), and configure it
+#   scripts/onos start 3    # one per parallel worker: also nasma-onos-2 on nasma-2, nasma-onos-3 on nasma-3
+#   scripts/onos restart 2  # recreate and configure only nasma-onos-2, the others keep running
+#   scripts/onos network 2  # print worker 2's network (nasma-2)
+#   scripts/onos stop       # remove them all and their networks
+# Then run with NASMA_NETWORK=nasma and backend control {kind: onos, address: nasma-onos}. Every
+# controller answers to nasma-onos on its own network, so a worker on network nasma-<i> reaches its
+# own with the same experiment (scripts/parallel --onos does this). Each takes about 2.5 GB of memory.
+# Controller i's REST API is also on port 8180+i of this machine (8181 for the first).
+# Docker keeps at most 50 MB of each controller's console log. NASMA_ONOS_MEMORY=4g caps each
+# container's memory (unset: no cap). The cap can change the JVM's default heap, so measure first.
+#
+# Configuration (also what a testbed's ONOS needs): activate OpenFlow, reactive forwarding, proxy
+# ARP, host and LLDP discovery, and keep flows ONOS did not install (allowExtraneousRules), so
+# faults and agents' repairs are not wiped within seconds.
+set -eu
+auth=onos:rocks
+suffix() { [ "$1" = 1 ] || echo "-$1"; }  # worker 1: nasma, nasma-onos; worker i: nasma-i, nasma-onos-i
+remove_all() {
+  docker ps -a --format '{{.Names}}' | grep -E '^nasma-onos(-[0-9]+)?$' | xargs -r docker rm -f >/dev/null
+}
+remove_networks() {  # those still in use by a dev container stay
+  docker network ls --format '{{.Name}}' | grep -E '^nasma(-[0-9]+)?$' | xargs -r docker network rm >/dev/null 2>&1 || true
+}
+usage() { echo "usage: $0 start [N] | restart I | network I | stop" >&2; exit 2; }
+workers=${2:-1}
+case "$workers" in ''|*[!0-9]*|0) usage ;; esac
+case "${1:-start}" in
+  stop) remove_all; remove_networks; exit 0 ;;
+  network) echo "nasma$(suffix "$workers")"; exit 0 ;;
+  start|restart) ;;
+  *) usage ;;
+esac
+
+# The ONOS 2.7 image is published for amd64 only. On an arm64 machine (Apple Silicon) Docker can run
+# it under emulation, which Docker Desktop provides, slowly. NASMA has not been validated that way.
+platform= unreachable_hint=
+case "$(docker info --format '{{.Architecture}}' 2>/dev/null)" in
+  aarch64|arm64)
+    platform='--platform linux/amd64'
+    unreachable_hint=". On arm64, check that Docker runs amd64 images: docker run --rm --platform linux/amd64 alpine uname -m"
+    echo "This is an arm64 machine and onosproject/onos:2.7.0 is amd64 only: running it under emulation (slow, not validated)." >&2 ;;
+esac
+
+create() {  # $1: worker number
+  docker network inspect "nasma$(suffix "$1")" >/dev/null 2>&1 || docker network create "nasma$(suffix "$1")" >/dev/null
+  docker run -d $platform --name "nasma-onos$(suffix "$1")" --network "nasma$(suffix "$1")" --network-alias nasma-onos \
+    -p "127.0.0.1:$((8180 + $1)):8181" --log-opt max-size=50m ${NASMA_ONOS_MEMORY:+--memory "$NASMA_ONOS_MEMORY"} \
+    onosproject/onos:2.7.0 >/dev/null
+}
+
+configure() {  # $1: worker number
+  name="nasma-onos$(suffix "$1")" api="http://127.0.0.1:$((8180 + $1))/onos/v1"
+  i=0
+  until curl -sf -u "$auth" "$api/applications" >/dev/null; do
+    i=$((i + 1)); [ "$i" -gt 90 ] && { echo "$name: REST API not reachable$unreachable_hint" >&2; return 1; }
+    sleep 2
+  done
+  for app in org.onosproject.openflow org.onosproject.fwd org.onosproject.proxyarp \
+             org.onosproject.hostprovider org.onosproject.lldpprovider; do
+    i=0
+    until curl -sf -u "$auth" -X POST "$api/applications/$app/active" >/dev/null; do
+      i=$((i + 1)); [ "$i" -gt 30 ] && { echo "$name: could not activate $app" >&2; return 1; }
+      sleep 2
+    done
+  done
+  curl -sf -u "$auth" -X POST -H 'Content-Type: application/json' \
+    "$api/configuration/org.onosproject.net.flow.impl.FlowRuleManager" \
+    -d '{"allowExtraneousRules": "true"}' >/dev/null
+  echo "$name is ready on network nasma$(suffix "$1") (REST also on $api from this machine)."
+}
+
+if [ "${1:-start}" = restart ]; then  # only controller I: workers on the other networks keep theirs
+  docker rm -f "nasma-onos$(suffix "$workers")" >/dev/null 2>&1 || true
+  create "$workers"
+  echo "waiting for ONOS"
+  configure "$workers"
+  exit
+fi
+remove_all
+for i in $(seq 1 "$workers"); do create "$i"; done
+echo "waiting for ONOS"
+for i in $(seq 1 "$workers"); do configure "$i"; done
+echo "Use NASMA_NETWORK=nasma scripts/dev ... with control: {kind: onos, address: nasma-onos}"

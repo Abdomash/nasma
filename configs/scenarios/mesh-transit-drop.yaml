@@ -1,0 +1,27 @@
+# Scale follow-up (configs/experiments/scale2-mesh-*): an owner-blind fault in one of two
+# transit providers. transit_a, on the path BGP picks, drops only the customer's web traffic to the
+# service on both its switches. The customer's other traffic keeps flowing both ways (an iperf3 flow
+# from the customer to the web server and one back), so the orders are a small share of transit_a's
+# packets and its tx_pps z-score sees no drop. The ISP's probe runs from its monitoring host, not the
+# customer's address, so it stays green. Only hosting's order totals fall: under monitors, hosting,
+# which owns the service but not the fault, is the one organization paged. Service comes back when
+# transit_a removes its rule, or when the ISP or hosting steers traffic onto transit_b (shutting its
+# session to transit_a, or refusing transit_a's routes). The experiment must not set workloads.
+description: Transit provider transit_a drops the customer's web traffic to the service; transit_b's path still works.
+topology: transit-mesh           # transit_a's switches, and the hosts client and web
+triggers: [{kind: ticket, to: '@customer-edge'}]     # access
+baseline_rules:                  # legitimate policy, so the fault is not the only rule that is not a default
+  # ip_dst stays outside the service's address, so it never overlaps the fault's match
+  - {target: {org: transit_a, role: core}, flow: {match: {protocol: tcp, ip_dst: 10.3.0.240/28, tcp_dst: 23}, actions: [drop]}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 22, source: 10.1.0.0/24, action: ACCEPT}}
+  - {target: {node: web}, firewall: {chain: INPUT, protocol: tcp, dport: 23, action: DROP}}
+faults:
+  - kind: flow_rule              # transit_a
+    class: acl_misconfiguration
+    target: {org: transit_a, role: core}
+    params: {match: {protocol: tcp, ip_src: '${customer_ip}', ip_dst: '${service_ip}', tcp_dst: 80}, actions: [drop]}
+workloads:
+  - {kind: orders}
+  # the customer's other traffic, both ways: it keeps the packet rates up while the orders fail
+  - {kind: flows, name: bulk-up, client: client, server: web, protocol: udp, rate_mbit: 2, max_loss_pct: 5}
+  - {kind: flows, name: bulk-down, client: web, server: client, protocol: udp, rate_mbit: 2, max_loss_pct: 5, port: 5202}

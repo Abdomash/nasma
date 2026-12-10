@@ -1,0 +1,11 @@
+description: The edge switch drops traffic to the edge cache; feeds load, but photos, reels and live video fail.
+topology: mobile
+control: onos
+triggers: [{kind: ticket, to: '@customer-edge'}]     # ran
+faults:
+  - kind: flow_rule
+    class: blackhole_rule
+    target: {node: e1}
+    params: {match: {protocol: ip, ip_dst: '${mec_ip}'}, actions: [drop]}
+workloads:                                           # the subscriber's requests to the edge host
+  - {kind: orders, name: edge, client: client, service: mec}

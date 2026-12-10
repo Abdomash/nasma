@@ -1,0 +1,20 @@
+# A gray failure: small requests pass, bulk transfers crawl. Its target is bulk's own pass bound
+# (min_mbit), so recovered means the target is met again. The ticket states the target. The orders
+# stay in the list: without them the order service never starts, and ixp-noc's hosting monitor
+# would alert on a healthy network. The experiment must not set workloads.
+description: The exchange caps its link toward the hosting providers at 1 Mbit/s; small requests pass, bulk transfers crawl.
+topology: ixp
+triggers:
+  - kind: ticket
+    to: '@customer-edge'
+    observation: >-
+      uploads to ${service_ip} crawl at about 1 Mbit/s, far below the 4 Mbit/s their backups need,
+      while the order pages still load
+faults:
+  - kind: rate_limit             # exchange
+    class: capacity_bottleneck
+    target: {link: [f1, f2]}     # f1's egress toward f2: client toward web, the direction iperf3 sends
+    params: {rate_kbit: 1000}
+workloads:
+  - {kind: orders, name: shop}
+  - {kind: flows, name: bulk, protocol: tcp, min_mbit: 4}

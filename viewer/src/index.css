@@ -1,0 +1,566 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens. Light is the reference theme; dark passes the same checks (tokens.test.ts).
+ * The brand's neutrals anchor them: Ink #1d1d1b and Paper #f3f2ef, Night #141413 and Mist #ededeb.
+ *
+ * Two surfaces: the page (`--bg`) and a raised panel (`--panel`). Two text tones, both at least
+ * 4.5:1 on both: `--fg` and `--dim`. `--mut` is for disabled controls and decorative marks only.
+ * `--line` edges every region (1.5:1 or more); `--edge` outlines a control, a link or a device
+ * where the outline alone shows it (3:1 or more).
+ * Hue is data only: status (`--ok`, `--bad`, `--warn`) and organizations (`--o1`…`--o6`),
+ * none shared. `--on-hue` is text or an icon on a status or organization fill.
+ */
+:root {
+  --bg: #f3f2ef;
+  --panel: #ffffff;
+  --fg: #1d1d1b;
+  --dim: #55544f;
+  --mut: #a6a49d;
+  --line: #c4c2bb;
+  --edge: #8a8881;
+  --dotc: #dddbd5;
+  --on-hue: #ffffff;
+  --shadow: 0 8px 24px #0000001f, 0 1px 3px #00000014;
+  --ok: #16784a;
+  --bad: #c4262c;
+  --warn: #9a5b00;
+  --o1: #1f62d6;
+  --o2: #b5308a;
+  --o3: #7442d6;
+  --o4: #00779a;
+  --o5: #4338ca;
+  --o6: #8c2a7a;
+  color-scheme: light;
+}
+.dark {
+  --bg: #141413;
+  --panel: #1f1f1d;
+  --fg: #ededeb;
+  --dim: #b4b3ae;
+  --mut: #5f5e59;
+  --line: #4a4945;
+  --edge: #7f7e78;
+  --dotc: #2c2c2a;
+  --on-hue: #141413;
+  --shadow: 0 10px 30px #0009, 0 1px 3px #0006;
+  --ok: #4cc38a;
+  --bad: #ff6b6b;
+  --warn: #eba340;
+  --o1: #6ea4ff;
+  --o2: #f478d0;
+  --o3: #9f97ff;
+  --o4: #3cc4dc;
+  --o5: #7f8cff;
+  --o6: #ef8ff0;
+  color-scheme: dark;
+}
+
+/* Only these sizes, weights and corners exist: Tailwind's own scales are cleared. */
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.25rem;
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  /* A control's corner is a quarter of its height: 24 → 6, 32 → 8, 40 → 10; panels stop at 12. */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --shadow-*: initial;
+  --tracking-*: initial;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-on-hue: var(--on-hue);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  /* A hover or pressed tint is a state of a surface, not a third surface. */
+  --color-hover: color-mix(in srgb, var(--fg) 6%, transparent);
+  --color-press: color-mix(in srgb, var(--fg) 10%, transparent);
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --shadow-float: var(--shadow);
+}
+
+/* Tailwind 4 leaves buttons with the default cursor; everything clickable here shows the hand. */
+button:not(:disabled),
+[role='button'],
+summary {
+  cursor: pointer;
+}
+
+/* One focus ring for everything: 2 px of Ink (Mist in the dark theme). In the base layer, so a
+   control that shows focus its own way (a text field's border) can turn it off with `outline-none`. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* Entrances: content fades in, settling down a few pixels; panels just fade. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter {
+  animation: enter 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.fade {
+  animation: fade 0.2s ease-out both;
+}
+/* A row (or a docs heading) a link points at: marked for a moment, then like the others. */
+@keyframes flash {
+  from {
+    background-color: var(--color-press);
+    box-shadow: inset 3px 0 0 var(--fg);
+  }
+}
+.flash {
+  animation: flash 2.5s ease-out both;
+}
+/* A search term in a result: bold. */
+mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  /* Numbers line up and don't jitter as they change. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+b,
+strong,
+th {
+  font-weight: 600;
+}
+kbd {
+  font-family: var(--font-sans);
+}
+* {
+  border-color: var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+.scroll-fade {
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top, 0px),
+    #000 calc(100% - var(--fade-bottom, 0px)),
+    transparent
+  );
+}
+
+/* Things that float over others: menus, tooltips, dialogs, cards on the canvas. */
+.float {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* ---- canvas ---- */
+.cv text {
+  font-family: var(--font-sans);
+}
+.frame {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.tile {
+  fill: var(--panel);
+  stroke: var(--edge);
+  stroke-width: 1;
+}
+.nlabel {
+  fill: var(--fg);
+  font-size: 12px;
+}
+/* A halo in the page colour round canvas text, so a link passing under it never runs through it. */
+.nlabel,
+.halo {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.link {
+  stroke: var(--edge);
+  stroke-width: 1;
+  fill: none;
+}
+/* Traffic is failing across this link: solid, in the fault colour. */
+.link.bad {
+  stroke: var(--bad);
+  stroke-width: 2;
+}
+.link.deg {
+  stroke: var(--warn);
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+.link.sel {
+  stroke: var(--fg) !important;
+  stroke-width: 2.5px !important;
+}
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16px;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+[data-pick]:focus-visible,
+[data-l]:focus-visible {
+  outline: none;
+}
+[data-pick]:focus-visible .tile,
+[data-pick]:focus-visible .chip {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+[data-l]:focus-visible {
+  stroke: var(--fg);
+  stroke-opacity: 0.4;
+}
+.mv,
+.org .hd {
+  cursor: grab;
+}
+/* Like a window: an org frame moves by its header and resizes by its edges. */
+.org .hd,
+.org .rz {
+  fill: transparent;
+}
+.org .ring {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.rz-l,
+.rz-r {
+  cursor: ew-resize;
+}
+.rz-b {
+  cursor: ns-resize;
+}
+.rz-rb {
+  cursor: nwse-resize;
+}
+.org:hover .ring {
+  stroke: var(--edge);
+}
+[data-n]:hover .tile {
+  stroke: var(--dim);
+}
+/* An agent's chip or tag: one step stronger, its state colour kept. */
+[data-a]:hover .chip {
+  stroke-width: 2;
+}
+/* While dragging, the cursor says so wherever the pointer goes. */
+.cv.dragging * {
+  cursor: inherit !important;
+}
+.flow {
+  stroke-dasharray: 6 5;
+  animation: flow 0.7s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+.ripple {
+  animation: rip 1.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes rip {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+/* A monitor that alerts: its tile shakes once and a ring pops out of it. */
+.shake {
+  animation: shake 0.45s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-3px) rotate(-2deg);
+  }
+  40% {
+    transform: translateX(3px) rotate(2deg);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+.pop {
+  animation: pop 0.6s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+/* Stilled: pulses and ripples hold a visible frame instead of vanishing. */
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    opacity: 0.4;
+  }
+  .ripple,
+  .pop {
+    opacity: 0;
+  }
+  .shake {
+    animation: none;
+  }
+}
+
+/* ---- docs ---- */
+.prose {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--fg);
+  font-variant-numeric: normal;
+}
+/* Prose keeps a 65–80 character measure; tables and code may run wider. */
+.prose :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: 72ch;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h2 {
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+.prose :is(h3, h4) {
+  margin: 2rem 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+.prose :is(h2, h3, h4, tr[id]) {
+  scroll-margin-top: 24px;
+}
+.prose a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.prose a.anchor {
+  text-decoration: none;
+}
+.prose a.anchor:hover::after {
+  content: ' #';
+  color: var(--dim);
+}
+.prose :is(p, ul, ol, table, blockquote, .code, img) {
+  margin: 0 0 1.25rem;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.25em;
+}
+.prose li::marker {
+  color: var(--dim);
+}
+.prose blockquote {
+  padding-left: 1em;
+  border-left: 4px solid var(--line);
+  color: var(--dim);
+}
+.prose hr {
+  margin: 2em 0;
+  border-top: 1px solid var(--line);
+}
+.prose img {
+  display: inline-block;
+  max-width: 100%;
+}
+.dark .prose img[src$='#gh-light-mode-only'],
+html:not(.dark) .prose img[src$='#gh-dark-mode-only'] {
+  display: none;
+}
+.prose :not(pre) > code {
+  padding: 0.125em 0.375em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose :is(th, td) {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.prose .code {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.prose pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font: 0.875rem/1.7 var(--font-mono);
+}
+.prose .code .lang,
+.prose .code .copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--dim);
+}
+.prose .code .lang {
+  top: 12px;
+  right: 72px;
+}
+/* The copy button is always there, so it reaches the keyboard and shows in a screenshot. */
+.prose .code .copy {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+}
+.prose .code .copy:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+}
+
+/* Code has no hue: comments in the secondary tone, keys and keywords in semibold. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--dim);
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-section,
+.hljs-title,
+.hljs-literal {
+  font-weight: 600;
+}

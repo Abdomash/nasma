@@ -1,0 +1,9 @@
+# Scenarios measured with k6 load and iperf3 flows besides orders, with the oracle on Mininet.
+#   scripts/dev python -m nasma run configs/experiments/workloads-mininet.yaml
+description: Workload check on Mininet, no model.
+topology: small-tree
+scenarios: [client-prefix-acl-k6, fabric-blackhole-flows]
+treatments: [native, independent]
+models: [{name: oracle, provider: oracle}]
+backend: {kind: mininet, options: {datapath: user}}
+budget: {deadline_s: 120}

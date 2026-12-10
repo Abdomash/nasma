@@ -1,0 +1,8 @@
+# For a real testbed: the imported topology (or its twin). s12 is the customer's base station.
+description: The customer's base station is down (every port); its subscribers lose everything, other cells are fine.
+topology: [netfaultbed-mobile_v1.local, netfaultbed-twin-mobile_v1]   # the imported topology and its twin
+control: onos
+triggers: [{kind: ticket, to: '@service'}]
+faults:
+  - kind: device_down
+    target: {node: s12}
